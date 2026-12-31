@@ -1,0 +1,13 @@
+- insert:
+    - id: dsh-token-fit
+      name: dsh-token-fit
+      config:
+        enabled: true
+        autoCompanion: true
+        autoTriggerDelaySec: 5
+        defaultMode: kegel
+        defaultPosture: seated
+        defaultTheme: auto
+        defaultDurationSec: 120
+        stealthModeDefault: false
+        soundEnabled: false

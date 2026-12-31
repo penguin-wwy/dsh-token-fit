@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeepSeek Harness · dsh-token-fit 右侧边栏插件交互 Demo</title>
+<style>
+  :root {
+    --bg: #080c12;
+    --surface: #0e141e;
+    --surface-2: #141d2b;
+    --surface-3: #1a2638;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2edf8;
+    --text-dim: #9ab0c8;
+    --muted: #677f99;
+    --accent: #10b981;
+    --accent-strong: #6ee7b7;
+    --accent-dim: rgba(16, 185, 129, 0.15);
+    --accent-glow: rgba(52, 211, 153, 0.36);
+    --mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  body.stealth {
+    --accent: #3b82f6;
+    --accent-strong: #60a5fa;
+    --accent-dim: rgba(59, 130, 246, 0.15);
+    --accent-glow: rgba(59, 130, 246, 0.36);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: radial-gradient(120% 80% at 15% 0%, #10192b 0%, #05080d 65%);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  .page-wrap {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    gap: 8px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* Demo Control Bar */
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: rgba(14, 20, 30, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .demo-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 13px; }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-dim);
+    color: var(--accent-strong);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); background: var(--surface-3); color: #fff; }
+  .btn.primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+  .btn.active { background: var(--accent); border-color: var(--accent); color: #04150f; font-weight: 700; }
+  body.stealth .btn.active { color: #fff; }
+  .btn.sm { padding: 3px 8px; font-size: 11px; }
+
+  /* Harness Window */
+  .harness-window {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(65% 55% at 82% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 65%),
+      radial-gradient(55% 60% at 18% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 65%),
+      #090e15;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+  }
+  body.stealth .harness-window {
+    background:
+      radial-gradient(65% 55% at 82% 20%, rgba(59, 130, 246, 0.09) 0%, transparent 65%),
+      #090e15;
+  }
+
+  .win-header {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: rgba(16, 23, 34, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .win-left { display: flex; align-items: center; gap: 10px; }
+  .mac-dots { display: flex; gap: 6px; }
+  .mac-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mac-dot.r { background: #ff5f56; }
+  .mac-dot.y { background: #ffbd2e; }
+  .mac-dot.g { background: #27c93f; }
+  .session-crumb { font-family: var(--mono); font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .session-crumb strong { color: #f1f6fc; font-weight: 600; }
+  .win-right { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .win-right .tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(22, 32, 46, 0.85);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .win-right .tag b { color: var(--accent-strong); font-weight: 600; }
+
+  .hdr-launcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: rgba(20, 29, 43, 0.82);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hdr-launcher:hover, .hdr-launcher.open { border-color: var(--accent); background: var(--accent-dim); color: var(--accent-strong); }
+  .hdr-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    display: none;
+    animation: pulseGlow 1.1s infinite;
+  }
+  .hdr-launcher.running .hdr-dot { display: inline-block; }
+
+  .win-body { flex: 1; min-height: 0; display: flex; position: relative; }
+
+  /* Session Pane */
+  .session-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .chat-stream { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 780px; display: flex; flex-direction: column; gap: 6px; animation: fadeIn 0.2s ease; }
+  .msg-role { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .msg-role .dot-ind { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .msg.user .msg-bubble {
+    background: rgba(20, 30, 44, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #f3f7fc;
+  }
+  .msg.assistant .msg-bubble { color: var(--text); line-height: 1.65; }
+  .think-card {
+    background: rgba(13, 20, 30, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .think-head { display: flex; align-items: center; justify-content: space-between; color: #c4d5e8; }
+  .tool-line { color: #79c0ff; padding-left: 8px; font-size: 11.5px; }
+  .sys-note {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: rgba(14, 20, 29, 0.72);
+    border: 1px dashed var(--border);
+  }
+  .plugin-toast {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    background: var(--accent-dim);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent-strong);
+    font-family: var(--mono);
+    font-size: 12px;
+    max-width: 780px;
+    animation: fadeIn 0.25s ease;
+  }
+  .toast-tag { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.28); color: var(--text-dim); white-space: nowrap; }
+
+  .composer-wrap { padding: 12px 20px 14px; border-top: 1px solid var(--border); background: rgba(12, 17, 24, 0.86); flex-shrink: 0; }
+  .composer-box {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(17, 24, 36, 0.9);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .composer-box:focus-within { border-color: var(--accent); }
+  .composer-prompt { font-family: var(--mono); color: var(--accent); font-weight: 700; }
+  .composer-input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: var(--mono); font-size: 13px; }
+  .composer-input::placeholder { color: #506278; }
+  .composer-hints { margin-top: 6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  /* ===== Beautified Multi-Theme Right Sidebar Drawer ===== */
+  .sidebar-drawer {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    border-left: 0 solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    flex-shrink: 0;
+  }
+  .sidebar-drawer.open { width: 382px; opacity: 1; border-left-width: 1px; }
+
+  .tf-root {
+    --tf-bg: rgba(13, 20, 31, 0.72);
+    --tf-surface: rgba(19, 28, 42, 0.78);
+    --tf-surface-2: rgba(27, 39, 57, 0.86);
+    --tf-surface-inset: rgba(9, 14, 22, 0.68);
+    --tf-track-bg: linear-gradient(180deg, rgba(7, 11, 18, 0.86), rgba(11, 18, 29, 0.92));
+    --tf-border: rgba(148, 163, 184, 0.18);
+    --tf-border-strong: rgba(148, 163, 184, 0.30);
+    --tf-text: #e2edf8;
+    --tf-text-dim: #9ab0c8;
+    --tf-muted: #6e849e;
+    --tf-accent: #10b981;
+    --tf-accent-strong: #6ee7b7;
+    --tf-accent-dim: rgba(16, 185, 129, 0.16);
+    --tf-accent-dim-strong: rgba(16, 185, 129, 0.30);
+    --tf-accent-glow: rgba(52, 211, 153, 0.38);
+    --tf-accent-fg: #032016;
+    --tf-track-grid: rgba(255, 255, 255, 0.035);
+    --tf-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+    --tf-blur: 14px;
+
+    width: 382px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--tf-bg);
+    -webkit-backdrop-filter: blur(var(--tf-blur));
+    backdrop-filter: blur(var(--tf-blur));
+    color: var(--tf-text);
+  }
+
+  .tf-root[data-tf-theme="aurora"] {
+    --tf-bg: radial-gradient(120% 55% at 50% 0%, rgba(52, 211, 153, 0.15) 0%, #0b1017 58%);
+    --tf-surface: rgba(18, 26, 38, 0.9);
+    --tf-surface-2: rgba(25, 36, 52, 0.95);
+  }
+  .tf-root[data-tf-theme="daylight"] {
+    --tf-bg: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    --tf-surface: rgba(255, 255, 255, 0.94);
+    --tf-surface-2: #f8fafc;
+    --tf-surface-inset: #eef2f6;
+    --tf-track-bg: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+    --tf-border: rgba(15, 23, 42, 0.10);
+    --tf-border-strong: rgba(15, 23, 42, 0.18);
+    --tf-text: #0f172a;
+    --tf-text-dim: #475569;
+    --tf-muted: #64748b;
+    --tf-accent: #059669;
+    --tf-accent-strong: #047857;
+    --tf-accent-dim: rgba(5, 150, 105, 0.11);
+    --tf-accent-dim-strong: rgba(5, 150, 105, 0.22);
+    --tf-accent-glow: rgba(16, 185, 129, 0.28);
+    --tf-accent-fg: #ffffff;
+    --tf-track-grid: rgba(15, 23, 42, 0.045);
+    --tf-card-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  .tf-root[data-tf-theme="midnight"] {
+    --tf-bg: radial-gradient(110% 50% at 50% 0%, rgba(129, 140, 248, 0.22) 0%, #0b0d19 60%);
+    --tf-surface: rgba(20, 22, 42, 0.88);
+    --tf-surface-2: rgba(29, 32, 58, 0.94);
+    --tf-surface-inset: rgba(11, 13, 25, 0.78);
+    --tf-track-bg: linear-gradient(180deg, rgba(10, 11, 24, 0.94), rgba(17, 19, 38, 0.96));
+    --tf-border: rgba(165, 180, 252, 0.18);
+    --tf-border-strong: rgba(165, 180, 252, 0.34);
+    --tf-text: #eef2ff;
+    --tf-text-dim: #a5b4fc;
+    --tf-muted: #7683b8;
+    --tf-accent: #818cf8;
+    --tf-accent-strong: #38bdf8;
+    --tf-accent-dim: rgba(129, 140, 248, 0.18);
+    --tf-accent-dim-strong: rgba(56, 189, 248, 0.28);
+    --tf-accent-glow: rgba(129, 140, 248, 0.42);
+    --tf-accent-fg: #080b1c;
+    --tf-track-grid: rgba(165, 180, 252, 0.05);
+  }
+  body.stealth .tf-root {
+    --tf-accent: #3b82f6;
+    --tf-accent-strong: #60a5fa;
+    --tf-accent-dim: rgba(59, 130, 246, 0.15);
+    --tf-accent-dim-strong: rgba(59, 130, 246, 0.28);
+    --tf-accent-glow: rgba(59, 130, 246, 0.35);
+    --tf-accent-fg: #ffffff;
+  }
+
+  /* Header + Prominent 4-Toggle Control Strip */
+  .tf-header-wrap {
+    border-bottom: 1px solid var(--tf-border);
+    background: var(--tf-surface);
+    padding: 9px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tf-header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tf-title { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--tf-text); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tf-title-accent { color: var(--tf-accent); }
+  .tf-bpm-chip {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--tf-accent-dim);
+    border: 1px solid color-mix(in srgb, var(--tf-accent) 35%, transparent);
+    color: var(--tf-accent); white-space: nowrap;
+  }
+  .tf-quick-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tf-quick-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 6px 4px; border-radius: 9px;
+    border: 1px solid var(--tf-border-strong);
+    background: var(--tf-surface-2);
+    color: var(--tf-text); cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    transition: all 0.15s ease;
+  }
+  .tf-quick-btn:hover { transform: translateY(-1px); border-color: var(--tf-accent); }
+  .tf-quick-btn.on { background: var(--tf-accent-dim); border-color: var(--tf-accent); box-shadow: 0 0 0 1px var(--tf-accent-dim), 0 3px 10px var(--tf-accent-dim); }
+  .tf-quick-main { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; line-height: 1.2; }
+  .tf-quick-ico { font-size: 15px; line-height: 1; }
+  .tf-quick-btn.on .tf-quick-main, .tf-quick-btn.on .tf-quick-sub { color: var(--tf-accent); }
+  .tf-quick-sub { font-family: var(--mono); font-size: 10px; color: var(--tf-text-dim); line-height: 1.15; }
+
+  .tf-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: var(--tf-accent-dim);
+    border-bottom: 1px solid color-mix(in srgb, var(--tf-accent) 30%, transparent);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--tf-text);
+    flex-shrink: 0;
+  }
+  .tf-banner.show { display: flex; }
+  .pulse-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--tf-accent); margin-right: 6px; animation: pulseGlow 1.2s infinite; }
+
+  .drawer-view { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 9px 12px; gap: 7px; overflow-y: auto; }
+  .drawer-view.active { display: flex; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-card { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 6px; text-align: center; box-shadow: var(--tf-card-shadow); }
+  .stat-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 750; color: var(--tf-accent); }
+  .stat-lbl { font-size: 10.5px; color: var(--tf-muted); }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--tf-muted); text-transform: uppercase; letter-spacing: 0.35px; margin-bottom: 5px; }
+
+  .posture-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--tf-surface-inset); border: 1px solid var(--tf-border); border-radius: 10px; padding: 3px; flex-shrink: 0; }
+  .posture-seg.compact { padding: 2px; }
+  .posture-btn { border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--tf-muted); padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .posture-seg.compact .posture-btn { padding: 4px 6px; font-size: 11px; }
+  .posture-btn.active { background: var(--tf-surface); border-color: var(--tf-accent); color: var(--tf-accent); }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .mode-card {
+    background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px;
+    padding: 8px 9px; cursor: pointer; text-align: left; color: var(--tf-text);
+    display: flex; flex-direction: column; gap: 3px; box-shadow: var(--tf-card-shadow); transition: all 0.15s;
+  }
+  .mode-card:hover { transform: translateY(-1px); border-color: var(--tf-border-strong); }
+  .mode-card.selected { background: color-mix(in srgb, var(--tf-accent) 12%, var(--tf-surface)); border-color: var(--tf-accent); }
+  .mode-card-top { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 12px; }
+  .mode-card.selected .mode-card-top { color: var(--tf-accent); }
+  .stealth-badge { font-size: 9px; padding: 1px 5px; border-radius: 999px; background: var(--tf-surface-inset); border: 1px solid var(--tf-border); color: var(--tf-text-dim); }
+  .mode-desc { font-size: 10.5px; color: var(--tf-text-dim); line-height: 1.3; }
+  .mode-meta { font-family: var(--mono); font-size: 10px; color: var(--tf-muted); display: flex; justify-content: space-between; }
+
+  .panel-card { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; box-shadow: var(--tf-card-shadow); }
+  .dur-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dur-pill { padding: 5px; border-radius: 8px; border: 1px solid var(--tf-border); background: var(--tf-surface-inset); color: var(--tf-text-dim); font-family: var(--mono); font-size: 12px; cursor: pointer; }
+  .dur-pill.selected { background: var(--tf-accent-dim); border-color: var(--tf-accent); color: var(--tf-accent); font-weight: 700; }
+
+  .start-cta {
+    width: 100%; padding: 9px 14px; border-radius: 9px; border: none;
+    background: linear-gradient(135deg, var(--tf-accent) 0%, var(--tf-accent-strong) 100%);
+    color: var(--tf-accent-fg); font-weight: 700; font-size: 13px; cursor: pointer;
+    box-shadow: 0 4px 14px var(--tf-accent-glow);
+  }
+
+  .theme-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .theme-pill { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 4px; border-radius: 8px; border: 1px solid var(--tf-border); background: var(--tf-surface-inset); color: var(--tf-text-dim); font-size: 11px; cursor: pointer; }
+  .theme-pill.active { background: var(--tf-accent-dim); border-color: var(--tf-accent); color: var(--tf-text); font-weight: 650; }
+  .theme-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(127, 127, 127, 0.35); }
+
+  /* Active Rhythm View */
+  .active-mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
+  .active-mode-tab { padding: 5px 2px; border-radius: 7px; border: 1px solid var(--tf-border); background: var(--tf-surface); color: var(--tf-muted); font-size: 10.5px; cursor: pointer; }
+  .active-mode-tab.active { background: var(--tf-accent-dim); border-color: var(--tf-accent); color: var(--tf-accent); font-weight: 650; }
+
+  .active-top-metrics { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; box-shadow: var(--tf-card-shadow); }
+  .metrics-row { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); }
+  .big-timer { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--tf-text); }
+  .rank-badge { font-size: 11px; padding: 2px 9px; border-radius: 999px; background: var(--tf-accent-dim); color: var(--tf-accent); border: 1px solid color-mix(in srgb, var(--tf-accent) 45%, transparent); font-weight: 650; }
+  .progress-bar { height: 6px; background: var(--tf-surface-inset); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--tf-accent), var(--tf-accent-strong)); transition: width 0.16s linear; }
+  .sub-metrics { display: flex; justify-content: space-between; font-size: 11px; color: var(--tf-muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sub-metrics b { color: var(--tf-text); }
+
+  .track-stage {
+    flex: 1; min-height: 155px; background: var(--tf-track-bg); border: 1px solid var(--tf-border);
+    border-radius: 12px; position: relative; overflow: hidden;
+    box-shadow: inset 0 1px 12px rgba(0, 0, 0, 0.14);
+  }
+  .track-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, transparent 14%, var(--tf-track-grid) 14%, var(--tf-track-grid) 86%, transparent 86%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--tf-track-grid) 40px);
+  }
+  .track-phase-tag, .track-rep-tag {
+    position: absolute; top: 8px; font-family: var(--mono); font-size: 10px;
+    padding: 2px 7px; border-radius: 999px; background: var(--tf-surface); border: 1px solid var(--tf-border); z-index: 6;
+  }
+  .track-phase-tag { left: 10px; color: var(--tf-text-dim); }
+  .track-rep-tag { right: 10px; color: var(--tf-accent); font-weight: 600; }
+  .hit-zone-glow {
+    position: absolute; left: 12%; right: 12%; height: 32px; border-radius: 999px;
+    background: radial-gradient(ellipse at center, var(--tf-accent-dim-strong) 0%, transparent 72%);
+    opacity: 0; transition: opacity 0.08s ease; z-index: 2;
+  }
+  .hit-zone-glow.active { opacity: 1; }
+  .hit-line {
+    position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, var(--tf-accent) 18%, var(--tf-accent-strong) 50%, var(--tf-accent) 82%, transparent 100%);
+    box-shadow: 0 0 14px var(--tf-accent-glow); z-index: 5;
+  }
+  .hit-label { position: absolute; right: 10px; font-family: var(--mono); font-size: 9.5px; color: var(--tf-muted); z-index: 6; }
+  .note {
+    position: absolute; left: 18%; width: 64%; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; z-index: 4; user-select: none; padding: 0 6px;
+  }
+  .note.short { background: linear-gradient(135deg, var(--tf-accent) 0%, var(--tf-accent-strong) 100%); color: var(--tf-accent-fg); box-shadow: 0 2px 12px var(--tf-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  .note.long { background: linear-gradient(180deg, var(--tf-accent-dim) 0%, var(--tf-accent-dim-strong) 100%); border: 1.5px solid var(--tf-accent); color: var(--tf-text); }
+
+  .cue-strip { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; box-shadow: var(--tf-card-shadow); }
+  .cue-visual { width: 118px; height: 70px; background: var(--tf-surface-inset); border: 1px solid var(--tf-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .svg-anim { transition: all 0.16s ease; }
+  .cue-action { font-size: 15.5px; font-weight: 750; color: var(--tf-muted); font-family: var(--mono); }
+  .cue-action.active { color: var(--tf-accent); }
+  .cue-sub { font-size: 11px; color: var(--tf-text-dim); margin-top: 2px; line-height: 1.35; }
+
+  .rank-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex-shrink: 0; }
+  .rank-chip { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 7px; padding: 4px 2px; text-align: center; font-size: 10px; color: var(--tf-muted); }
+  .rank-chip .r-pct { font-family: var(--mono); font-size: 9.5px; display: block; }
+  .rank-chip.reached { color: var(--tf-text-dim); border-color: var(--tf-border-strong); }
+  .rank-chip.current { background: var(--tf-accent-dim); border-color: var(--tf-accent); color: var(--tf-accent); font-weight: 700; }
+
+  .drawer-footer {
+    padding: 8px 12px; border-top: 1px solid var(--tf-border); background: var(--tf-surface);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+  }
+  .tf-btn { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--tf-border-strong); background: var(--tf-surface-2); color: var(--tf-text); font-size: 11.5px; cursor: pointer; }
+  .kbd { display: inline-block; padding: 1px 5px; border: 1px solid var(--tf-border-strong); border-radius: 4px; background: var(--tf-surface-inset); color: var(--tf-text-dim); font-family: var(--mono); font-size: 10px; margin-right: 3px; }
+
+  .summary-hero { background: linear-gradient(135deg, var(--tf-accent-dim) 0%, var(--tf-surface) 100%); border: 1px solid var(--tf-accent); border-radius: 12px; padding: 15px 14px; text-align: center; }
+  .summary-rank { font-size: 19px; font-weight: 750; color: var(--tf-accent); margin: 4px 0; }
+  .summary-sub { font-family: var(--mono); font-size: 11.5px; color: var(--tf-text-dim); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <!-- Demo Toolbar -->
+  <div class="demo-bar">
+    <div class="demo-brand">
+      <span>DeepSeek Harness · dsh-token-fit 交互仿真</span>
+      <span class="pill" id="modePill">🪑 坐姿 · 🎵 隐形提肛</span>
+    </div>
+    <div class="demo-actions">
+      <button class="btn primary" id="btnSimAgent">模拟 Agent 长耗时任务</button>
+      <button class="btn" id="btnToggleDrawer">展开右侧插件</button>
+      <button class="btn" id="btnLangToggle">中 / EN</button>
+      <button class="btn" id="btnQuickStart">直接开始跟练</button>
+      <button class="btn" id="btnBoss">老板键 (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Main Harness Frame -->
+  <div class="harness-window">
+    <div class="win-header">
+      <div class="win-left">
+        <div class="mac-dots"><span class="mac-dot r"></span><span class="mac-dot y"></span><span class="mac-dot g"></span></div>
+        <div class="session-crumb"><span>DeepSeek Harness</span><span>/</span><strong>auth-token-refresh-refactor</strong></div>
+      </div>
+      <div class="win-right">
+        <span class="tag">model: <b>deepseek-reasoner</b></span>
+        <span class="tag">context: <b>18.4k / 128k</b></span>
+        <button type="button" class="hdr-launcher" id="hdrLauncher">
+          <span class="hdr-dot"></span>
+          <span id="hdrLauncherIcon">🎵</span>
+          <span id="hdrLauncherLabel">TokenFit</span>
+          <span id="hdrLauncherReps" style="opacity:0.75;font-size:10.5px;"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="win-body">
+      <div class="session-pane">
+        <div class="chat-stream" id="chatStream">
+          <div class="sys-note" id="initSysNote">
+            DeepSeek Harness · 插件 [dsh-token-fit] 已挂载至右侧边栏与顶栏快捷入口（支持 🪑坐姿 / 🧍站姿 × 4 种微运动 × 4 套主题 × 中英双语 · 零上下文污染）
+          </div>
+          <div class="msg user">
+            <div class="msg-role" id="initUserRole">YOU · 14:20</div>
+            <div class="msg-bubble" id="initUserMsg">请重构 <code>src/auth/refresh.ts</code> 的 token 并发刷新逻辑，加入 single-flight 互斥锁并补齐全部集成测试。</div>
+          </div>
+          <div class="msg assistant">
+            <div class="msg-role"><span class="dot-ind"></span>DEEPSEEK-REASONER · 14:20</div>
+            <div class="msg-bubble" id="initAsstMsg">
+              已确认 <code>src/auth/refresh.ts</code> 缺少并发互斥锁导致 Refresh Token Rotation 场景下偶发 <code>invalid_grant</code>。
+              <br/><br/>
+              点击顶栏 <b>🎵 TokenFit</b> 或上方 <b>「模拟 Agent 长耗时任务」</b> 即可体验完整右侧边栏微运动面板（支持毛玻璃皮肤融合、4 格醒目顶栏切换、坐/站双姿热切与极客防窥模式）。
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer-box" id="composerForm">
+            <span class="composer-prompt">❯</span>
+            <input class="composer-input" id="composerInput" autocomplete="off" placeholder="输入开发指令模拟 Agent 任务，或输入 /kegel、/calf stand、/stretch 站、/neck..." />
+            <button type="submit" class="btn primary sm" id="btnSend">发送</button>
+          </form>
+          <div class="composer-hints">
+            <span id="hintCmds">命令：/kegel · /calf · /stretch · /neck [sit|stand] [1m|2m|3m]</span>
+            <span id="hintKeys">快捷键：P 坐/站姿 · Space 暂停 · S 防窥 · M 音效 · Esc 隐藏</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar Drawer -->
+      <aside class="sidebar-drawer" id="sidebarDrawer">
+        <div class="tf-root" id="tfRoot" data-tf-theme="auto">
+          <!-- Header + Enlarged 4-Button Control Strip -->
+          <div class="tf-header-wrap">
+            <div class="tf-header-top">
+              <div class="tf-title" id="tfTitle">🎵 隐形提肛 · <span class="tf-title-accent">坐姿</span></div>
+              <span class="tf-bpm-chip" id="tfBpmChip">120 BPM</span>
+            </div>
+            <div class="tf-quick-bar">
+              <button type="button" class="tf-quick-btn" id="qBtnTheme">
+                <span class="tf-quick-main"><span class="tf-quick-ico">🎨</span><span id="qLblTheme">主题</span></span>
+                <span class="tf-quick-sub" id="qSubTheme">随皮肤</span>
+              </button>
+              <button type="button" class="tf-quick-btn" id="qBtnPosture">
+                <span class="tf-quick-main"><span class="tf-quick-ico" id="qIcoPosture">🪑</span><span id="qLblPosture">姿态</span></span>
+                <span class="tf-quick-sub" id="qSubPosture">坐姿 (P)</span>
+              </button>
+              <button type="button" class="tf-quick-btn" id="qBtnStealth">
+                <span class="tf-quick-main"><span class="tf-quick-ico" id="qIcoStealth">👁️</span><span id="qLblStealth">防窥</span></span>
+                <span class="tf-quick-sub" id="qSubStealth">已关闭 (S)</span>
+              </button>
+              <button type="button" class="tf-quick-btn" id="qBtnSound">
+                <span class="tf-quick-main"><span class="tf-quick-ico" id="qIcoSound">🔇</span><span id="qLblSound">音效</span></span>
+                <span class="tf-quick-sub" id="qSubSound">静音 (M)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tf-banner" id="companionBanner">
+            <span><span class="pulse-dot"></span><span id="companionText">Agent 执行中 · 完成后自动结算</span></span>
+            <button type="button" class="tf-btn" id="btnPinSession" style="padding:2px 6px;font-size:10px;">保持展开</button>
+          </div>
+
+          <!-- VIEW 1: LOBBY -->
+          <div class="drawer-view active" id="viewReady">
+            <div class="stat-grid">
+              <div class="stat-card"><div class="stat-val" id="readyReps">0</div><div class="stat-lbl" id="lblStatReps">今日总次数</div></div>
+              <div class="stat-card"><div class="stat-val" id="readyMins">0m</div><div class="stat-lbl" id="lblStatMins">累计活跃</div></div>
+              <div class="stat-card"><div class="stat-val">1d</div><div class="stat-lbl" id="lblStatStreak">连续打卡</div></div>
+            </div>
+
+            <div>
+              <div class="section-head"><span id="lblPostureSec">选择工位姿态</span><span id="lblPostureHint" style="color:var(--tf-accent);">普通桌 / 升降桌</span></div>
+              <div class="posture-seg" id="lobbyPostureSeg">
+                <button type="button" class="posture-btn active" data-posture="seated" id="btnLobbySit">🪑 坐姿工位</button>
+                <button type="button" class="posture-btn" data-posture="standing" id="btnLobbyStand">🧍 站姿升降桌</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-head"><span id="lblModeSec">选择运动模式</span><span id="lblModeHint" style="color:var(--tf-accent);">支持跟练中热切</span></div>
+              <div class="mode-grid" id="modeGrid"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="section-head" style="margin-bottom:0;"><span id="lblConfigTitle">节奏配置 · 120 BPM</span><span style="color:var(--tf-accent);" id="lblEpTag">坐姿盆底激活</span></div>
+              <div class="dur-pills" id="durPills">
+                <button type="button" class="dur-pill" data-dur="60" id="dur1">1 分钟</button>
+                <button type="button" class="dur-pill selected" data-dur="120" id="dur2">2 分钟</button>
+                <button type="button" class="dur-pill" data-dur="180" id="dur3">3 分钟</button>
+              </div>
+              <button type="button" class="start-cta" id="btnStartInside">开始「坐姿 · 隐形提肛」</button>
+              <div class="theme-row" id="themeRow">
+                <button type="button" class="theme-pill active" data-theme="auto"><span class="theme-dot" style="background:linear-gradient(135deg,#38bdf8,#34d399);"></span><span id="thLblAuto">随皮肤</span></button>
+                <button type="button" class="theme-pill" data-theme="aurora"><span class="theme-dot" style="background:#10b981;"></span><span id="thLblAurora">极光暗</span></button>
+                <button type="button" class="theme-pill" data-theme="daylight"><span class="theme-dot" style="background:#f1f5f9;"></span><span id="thLblDaylight">清透白</span></button>
+                <button type="button" class="theme-pill" data-theme="midnight"><span class="theme-dot" style="background:#818cf8;"></span><span id="thLblMidnight">霓虹夜</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: ACTIVE -->
+          <div class="drawer-view" id="viewActive">
+            <div class="posture-seg compact" id="activePostureSeg">
+              <button type="button" class="posture-btn active" data-posture="seated" id="btnActiveSit">🪑 坐姿</button>
+              <button type="button" class="posture-btn" data-posture="standing" id="btnActiveStand">🧍 站姿</button>
+            </div>
+            <div class="active-mode-tabs" id="activeModeTabs"></div>
+
+            <div class="active-top-metrics">
+              <div class="metrics-row">
+                <span class="big-timer" id="activeRemain">02:00</span>
+                <span class="rank-badge" id="activeRankBadge">热身学徒</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="activeProgressFill"></div></div>
+              <div class="sub-metrics">
+                <span><span id="lblElapsed">已坚持</span> <b id="activeElapsed">00:00</b></span>
+                <span><span id="lblSurpass">超越</span> <b id="activeSurpass">0%</b></span>
+                <span><span id="lblReps">本次</span> <b id="activeReps">0</b></span>
+              </div>
+            </div>
+
+            <div class="track-stage" id="trackStage">
+              <div class="track-bg"></div>
+              <div class="track-phase-tag" id="trackPhaseTag">坐姿 · 120 BPM 热身</div>
+              <div class="track-rep-tag" id="trackRepTag">REPS 0</div>
+              <div class="hit-zone-glow" id="hitZoneGlow"></div>
+              <div class="hit-line" id="hitLine"></div>
+              <div class="hit-label" id="hitLabel">判定线</div>
+              <div id="notesLayer"></div>
+            </div>
+
+            <div class="cue-strip">
+              <div class="cue-visual">
+                <svg id="svgSeated" viewBox="0 0 180 116" width="112" height="66">
+                  <line x1="12" y1="106" x2="168" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="16" y1="62" x2="66" y2="62" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="28" y1="62" x2="28" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <polyline points="40,60 58,60 52,46" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
+                  <line x1="120" y1="44" x2="120" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <line x1="86" y1="78" x2="120" y2="78" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <circle id="sitHlKegel" class="svg-anim" cx="98" cy="74" r="15" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
+                  <ellipse id="sitHlCalf" class="svg-anim" cx="72" cy="94" rx="13" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="sitHlStretch" class="svg-anim" cx="56" cy="74" rx="22" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="sitHlNeck" class="svg-anim" cx="98" cy="40" rx="16" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <circle id="sitHead" class="svg-anim" cx="98" cy="24" r="9" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
+                  <line x1="98" y1="33" x2="98" y2="74" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline id="sitArms" class="svg-anim" points="98,46 80,56 64,56" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="sitLeg" class="svg-anim" points="98,74 74,74 74,104 64,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path id="sitArrow" class="svg-anim" d="M94,76 L98,69 L102,76" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                </svg>
+
+                <svg id="svgStanding" viewBox="0 0 180 116" width="112" height="66" style="display:none;">
+                  <line x1="12" y1="106" x2="168" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="16" y1="54" x2="68" y2="54" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="28" y1="54" x2="28" y2="106" stroke="var(--tf-border)" stroke-width="2.8"/>
+                  <line x1="20" y1="105" x2="40" y2="105" stroke="var(--tf-border)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline points="40,52 58,52 52,38" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
+                  <circle id="stHlKegel" class="svg-anim" cx="104" cy="62" r="14" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
+                  <ellipse id="stHlCalf" class="svg-anim" cx="102" cy="92" rx="16" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="stHlStretch" class="svg-anim" cx="118" cy="76" rx="20" ry="12" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="stHlNeck" class="svg-anim" cx="106" cy="36" rx="18" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <circle id="stHead" class="svg-anim" cx="104" cy="18" r="8" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
+                  <line id="stTorso" class="svg-anim" x1="104" y1="26" x2="104" y2="63" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline id="stArmFront" class="svg-anim" points="104,37 86,51 66,51" fill="none" stroke="var(--tf-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="stArmBack" class="svg-anim" points="104,37 110,50 108,60" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+                  <polyline id="stLegBack" class="svg-anim" points="104,63 108,84 108,104 101,104" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="stLegFront" class="svg-anim" points="104,63 98,84 98,104 89,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path id="stArrow" class="svg-anim" d="M100,64 L104,57 L108,64" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                </svg>
+
+                <svg id="svgTelemetry" viewBox="0 0 110 64" width="108" height="60" style="display:none;">
+                  <line x1="4" y1="20" x2="106" y2="20" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
+                  <line x1="4" y1="42" x2="106" y2="42" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
+                  <polyline id="telemetryLine" fill="none" stroke="var(--tf-accent)" stroke-width="2" points="4,52 106,52"/>
+                </svg>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="cue-action" id="cueAction">放松</div>
+                <div class="cue-sub" id="cueSub">呼吸均匀，准备迎接下一拍</div>
+              </div>
+            </div>
+
+            <div class="rank-strip" id="rankStrip"></div>
+          </div>
+
+          <!-- VIEW 3: SUMMARY -->
+          <div class="drawer-view" id="viewSummary">
+            <div class="summary-hero">
+              <div style="font-family:var(--mono);font-size:11px;color:var(--tf-text-dim);" id="sumLabel">训练结算</div>
+              <div class="summary-rank" id="sumRank">工位白银</div>
+              <div class="summary-sub" id="sumDetail">坚持 48s · 完成 18 次</div>
+            </div>
+            <button type="button" class="start-cta" id="btnRestart">再来一轮</button>
+            <button type="button" class="tf-btn" id="btnBackLobby" style="width:100%;padding:7px;">切换姿态或其他模式</button>
+          </div>
+
+          <div class="drawer-footer">
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="tf-btn" id="btnPause" style="display:none;">暂停</button>
+              <button type="button" class="tf-btn" id="btnFinish" style="display:none;">结算</button>
+              <button type="button" class="tf-btn" id="btnToLobby" style="display:none;">切模式</button>
+            </div>
+            <div style="font-family:var(--mono);font-size:10.5px;color:var(--tf-muted);">
+              <span class="kbd">P</span><span id="kbdPose">姿</span>
+              <span class="kbd" style="margin-left:5px;">Esc</span><span id="kbdBoss">老板键</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const THEMES = ['auto', 'aurora', 'daylight', 'midnight'];
+  const THEME_LABELS = {
+    zh: { auto: '随皮肤', aurora: '极光暗', daylight: '清透白', midnight: '霓虹夜' },
+    en: { auto: 'Auto Skin', aurora: 'Aurora', daylight: 'Daylight', midnight: 'Midnight' }
+  };
+
+  const MODES = {
+    kegel: {
+      id: 'kegel', icon: '🎵', bpm: 120, stealthTitle: '[SysMon] Heap & GC', stealthIcon: 'GC',
+      zh: { short: '提肛', unit: '提肛', seated: { name: '隐形提肛', tag: '坐姿盆底激活', desc: '快收 + 2.5s 提拉，零破绽', nS: '快收', nL: '收紧提拉', cS: ['快收!', '快速收缩盆底肌，随即放松'], cL: ['收紧提拉', '持续向上提拉，呼吸均匀'], cR: ['放松', '完全放松盆底肌，准备下一拍'] },
+            standing: { name: '站姿提肛', tag: '站姿核心提拉', desc: '微收腹提臀，改善骨盆前倾', nS: '快收', nL: '核心提拉', cS: ['站姿快收!', '微收小腹与盆底，膝盖不锁死'], cL: ['核心提拉', '尾骨微卷向上提拉'], cR: ['站立放松', '重心均匀落在双脚'] },
+            ranks: [[24,45,'青铜','摸鱼青铜'],[48,72,'白银','工位白银'],[72,86,'黄金','隐形黄金'],[96,95,'钻石','核心钻石'],[112,99,'王者','盆底王者']] },
+      en: { short: 'Kegel', unit: 'Kegel', seated: { name: 'Stealth Kegel', tag: 'Seated Core', desc: 'Quick pulses + 2.5s lifts', nS: 'Pulse', nL: 'Hold & Lift', cS: ['Quick Pulse!', 'Contract briskly & release'], cL: ['Hold & Lift', 'Sustain upward lift smoothly'], cR: ['Relax', 'Release tension before next beat'] },
+            standing: { name: 'Standing Kegel', tag: 'Standing Core', desc: 'Subtle brace at standing desk', nS: 'Pulse', nL: 'Core Lift', cS: ['Stand Pulse!', 'Brace lower core, soft knees'], cL: ['Core Lift', 'Gentle tailbone tuck & lift'], cR: ['Stand Easy', 'Even weight on both feet'] },
+            ranks: [[24,45,'Bronze','Desk Bronze'],[48,72,'Silver','Office Silver'],[72,86,'Gold','Stealth Gold'],[96,95,'Diamond','Core Diamond'],[112,99,'Legend','Pelvic Legend']] },
+      sNote: ['MINOR_GC', 'FULL_GC_LOCK'],
+      build(dur, v) {
+        const out = []; let t = 1.4, c = 0;
+        while (t < dur - 2) {
+          if (c % 2 === 0) { for (let i = 0; i < 4 && t < dur - 2; i++) { out.push({ start: t, dur: 0.45, type: 'short', label: v.nS, sLabel: 'MINOR_GC', counted: false }); t += 1.2; } t += 1.1; }
+          else { for (let i = 0; i < 2 && t < dur - 3.5; i++) { out.push({ start: t, dur: 2.5, type: 'long', label: v.nL, sLabel: 'FULL_GC_LOCK', counted: false }); t += 4.0; } t += 0.9; }
+          c++;
+        }
+        return out;
+      }
+    },
+    calf: {
+      id: 'calf', icon: '🦶', bpm: 110, stealthTitle: '[SysMon] I/O Pump', stealthIcon: 'IO',
+      zh: { short: '提踵', unit: '提踵', seated: { name: '坐姿提踵', tag: '比目鱼肌泵血', desc: '桌下静默踮脚防久坐水肿', nS: '踮脚抬跟', nL: '顶峰保持', cS: ['踮脚快抬!', '脚跟离地发力再轻落'], cL: ['顶峰保持', '脚跟抬至最高感受小腿收紧'], cR: ['脚跟回落', '双脚平放放松小腿'] },
+            standing: { name: '站姿提踵', tag: '自重强化腓肠肌', desc: '扶升降桌自重踮脚促循环', nS: '直立提踵', nL: '悬停保持', cS: ['直立提踵!', '轻扶升降桌，垂直向上顶起'], cL: ['最高点悬停', '稳住脚踝，感受小腿泵感'], cR: ['控制慢落', '有控制地放回脚跟'] },
+            ranks: [[24,45,'新手','抖腿新手'],[48,72,'泵血','桌下泵血手'],[72,86,'稳健','比目鱼达人'],[96,95,'燃脂','下肢发动机'],[112,99,'泵王','小腿泵血王']] },
+      en: { short: 'Calf', unit: 'Calf Raise', seated: { name: 'Seated Calf', tag: 'Soleus Pump', desc: 'Under-desk heel lifts', nS: 'Heel Lift', nL: 'Peak Hold', cS: ['Heel Lift!', 'Lift heels briskly then lower'], cL: ['Peak Hold', 'Hold highest tiptoe steadily'], cR: ['Heels Down', 'Rest feet flat on floor'] },
+            standing: { name: 'Standing Calf', tag: 'Bodyweight Calf', desc: 'Standing desk tiptoe raises', nS: 'Stand Raise', nL: 'Top Pause', cS: ['Stand Raise!', 'Push straight up onto tiptoes'], cL: ['Top Pause', 'Hold peak height smoothly'], cR: ['Slow Lower', 'Lower heels softly'] },
+            ranks: [[24,45,'Rookie','Calf Rookie'],[48,72,'Pumper','Desk Pumper'],[72,86,'Soleus','Soleus Pro'],[96,95,'Engine','Leg Engine'],[112,99,'King','Calf King']] },
+      sNote: ['IO_BURST', 'DMA_HOLD'],
+      build(dur, v) {
+        const out = []; let t = 1.2, c = 0;
+        while (t < dur - 2) {
+          if (c % 2 === 0) { for (let i = 0; i < 6 && t < dur - 2; i++) { out.push({ start: t, dur: 0.55, type: 'short', label: v.nS, sLabel: 'IO_BURST', counted: false }); t += 1.15; } t += 1.2; }
+          else { for (let i = 0; i < 2 && t < dur - 3.2; i++) { out.push({ start: t, dur: 2.3, type: 'long', label: v.nL, sLabel: 'DMA_HOLD', counted: false }); t += 3.8; } t += 1.0; }
+          c++;
+        }
+        return out;
+      }
+    },
+    stretch: {
+      id: 'stretch', icon: '🦵', bpm: 90, stealthTitle: '[SysMon] Page Align', stealthIcon: 'PG',
+      zh: { short: '拉伸', unit: '拉伸', seated: { name: '坐姿腿部拉伸', tag: '舒缓腘绳肌', desc: '交替前伸勾脚 + 踝泵', nS: '踝泵勾脚', nL: '左腿伸直勾脚', cS: ['踝泵勾脚!', '脚尖用力回勾活动踝关节'], cL: ['伸直保持', '膝盖伸直、脚尖回勾'], cR: ['屈膝放松', '缓慢放下腿部放松'] },
+            standing: { name: '站姿腿部拉伸', tag: '拉伸股四头肌', desc: '原地提膝 + 扶桌后勾腿', nS: '原地提膝', nL: '左腿后勾拉伸', cS: ['原地提膝!', '躯干直立，单侧大腿轻抬'], cL: ['后勾腿拉伸', '扶稳桌面，脚跟向臀后收紧'], cR: ['站立放松', '缓慢放回支撑脚'] },
+            ranks: [[24,45,'解冻','解冻码农'],[48,72,'舒展','工位舒展师'],[72,86,'柔韧','筋膜松解者'],[96,95,'轻盈','无痛久坐侠'],[112,99,'大师','柔韧大宗师']] },
+      en: { short: 'Stretch', unit: 'Stretch', seated: { name: 'Seated Stretch', tag: 'Hamstring', desc: 'Ankle pumps + leg extend', nS: 'Ankle Pump', nL: 'Left Leg Extend', cS: ['Ankle Pump!', 'Flex toes back firmly'], cL: ['Extend & Flex', 'Straighten knee & flex toes'], cR: ['Relax Legs', 'Lower foot smoothly'] },
+            standing: { name: 'Standing Stretch', tag: 'Quad & Hip', desc: 'Knee raises + quad curls', nS: 'Knee Raise', nL: 'Left Quad Curl', cS: ['Knee Raise!', 'Lift one knee to open hips'], cL: ['Quad Curl', 'Curl heel back toward glute'], cR: ['Stand Easy', 'Plant feet softly'] },
+            ranks: [[24,45,'Thaw','Thawed Coder'],[48,72,'Limber','Desk Stretcher'],[72,86,'Flex','Fascia Unlocker'],[96,95,'Fluid','Pain-Free Dev'],[112,99,'Master','Flex Master']] },
+      sNote: ['TLB_SYNC', 'VM_DEFRAG'],
+      build(dur, v) {
+        const out = []; let t = 1.4, s = 0;
+        while (t < dur - 2.5) {
+          for (let i = 0; i < 2 && t < dur - 2.5; i++) { out.push({ start: t, dur: 0.7, type: 'short', label: v.nS, sLabel: 'TLB_SYNC', counted: false }); t += 1.4; }
+          if (t < dur - 4) { out.push({ start: t + 0.4, dur: 3.6, type: 'long', label: v.nL, sLabel: s % 2 === 0 ? 'VM_DEFRAG_L' : 'VM_DEFRAG_R', counted: false }); t += 5.2; }
+          s++;
+        }
+        return out;
+      }
+    },
+    neck: {
+      id: 'neck', icon: '🧘', bpm: 96, stealthTitle: '[SysMon] CPU Yield', stealthIcon: 'CY',
+      zh: { short: '肩颈', unit: '肩颈放松', seated: { name: '坐姿肩颈放松', tag: '斜方肌释压', desc: '耸肩吸气 + 沉肩收下巴', nS: '耸肩吸气', nL: '沉肩收下巴', cS: ['耸肩释压!', '双肩上提吸气再干脆放下'], cL: ['沉肩收下巴', '肩胛后夹，头顶向上延展'], cR: ['自然松肩', '呼气让双肩完全沉落'] },
+            standing: { name: '站姿扩胸展肩', tag: '打开胸腔圆肩', desc: '站姿耸肩 + 后展扩胸', nS: '站姿耸肩', nL: '扩胸后展', cS: ['站姿耸肩!', '双肩上提吸气随即彻底松落'], cL: ['扩胸后展', '双臂后展夹紧肩胛告别圆肩'], cR: ['垂臂放松', '呼气双臂自然下垂'] },
+            ranks: [[24,45,'松绑','肩颈松绑者'],[48,72,'挺拔','工位挺拔侠'],[72,86,'舒压','斜方肌克星'],[96,95,'优雅','颈椎守护神'],[112,99,'天鹅','天鹅颈王者']] },
+      en: { short: 'Neck', unit: 'Neck', seated: { name: 'Seated Neck', tag: 'Traps Relief', desc: 'Shrugs + chin tuck squeeze', nS: 'Shrug', nL: 'Chin Tuck', cS: ['Shrug & Drop!', 'Lift shoulders then release'], cL: ['Chin Tuck', 'Draw chin back & pinch blades'], cR: ['Relax', 'Let shoulders melt down'] },
+            standing: { name: 'Chest Open', tag: 'Spine Opener', desc: 'Shrugs + arms-back chest open', nS: 'Stand Shrug', nL: 'Chest Open', cS: ['Stand Shrug!', 'Lift high then drop clean'], cL: ['Chest Open', 'Draw arms back & open chest'], cR: ['Arms Loose', 'Exhale with tall spine'] },
+            ranks: [[24,45,'Untie','Trap Untier'],[48,72,'Tall','Upright Dev'],[72,86,'Calm','Tension Buster'],[96,95,'Spine','Spine Guardian'],[112,99,'Swan','Swan Legend']] },
+      sNote: ['IRQ_PULSE', 'CORE_COOL'],
+      build(dur, v) {
+        const out = []; let t = 1.4, c = 0;
+        while (t < dur - 2.5) {
+          if (c % 2 === 0) { for (let i = 0; i < 3 && t < dur - 2.5; i++) { out.push({ start: t, dur: 0.75, type: 'short', label: v.nS, sLabel: 'IRQ_PULSE', counted: false }); t += 1.5; } t += 1.0; }
+          else { for (let i = 0; i < 2 && t < dur - 3.6; i++) { out.push({ start: t, dur: 3.0, type: 'long', label: v.nL, sLabel: 'CORE_COOL', counted: false }); t += 4.5; } t += 0.9; }
+          c++;
+        }
+        return out;
+      }
+    }
+  };
+  const MODE_ORDER = ['kegel', 'calf', 'stretch', 'neck'];
+  const STEALTH_RANKS = [[24,45,'L1','L1 WARMUP_OK'],[48,72,'L2','L2 PAGE_ALIGN'],[72,86,'L3','L3 HEAP_STABLE'],[96,95,'L4','L4 CORE_LOCKED'],[112,99,'L5','L5 COMPACT_MAX']];
+
+  let locale = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+  let modeId = 'kegel';
+  let postureId = 'seated';
+  let themeId = 'auto';
+  let stealth = false;
+  let soundOn = false;
+  let drawerOpen = false;
+  let view = 'ready';
+  let running = false;
+  let paused = false;
+  let autoOpened = false;
+  let selectedDur = 120;
+  let elapsedSec = 0;
+  let sessionReps = 0;
+  let totalReps = 0;
+  let totalSec = 0;
+  let byMode = { kegel: 0, calf: 0, stretch: 0, neck: 0 };
+  let notes = [];
+  let rafId = null;
+  let lastTs = null;
+  let agentRunning = false;
+  let agentTimers = [];
+  let telemetryPts = Array(18).fill(50);
+  let lastTelTick = 0;
+
+  const elDrawer = document.getElementById('sidebarDrawer');
+  const elTfRoot = document.getElementById('tfRoot');
+  const elChat = document.getElementById('chatStream');
+  const elTrack = document.getElementById('trackStage');
+  const elNotes = document.getElementById('notesLayer');
+  const elHitLine = document.getElementById('hitLine');
+  const elHitGlow = document.getElementById('hitZoneGlow');
+  const elHitLabel = document.getElementById('hitLabel');
+  const elLauncher = document.getElementById('hdrLauncher');
+
+  const fmt = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+  const getVariant = (m = modeId, p = postureId, l = locale) => MODES[m][l][p];
+  const getRanks = () => (stealth ? STEALTH_RANKS : MODES[modeId][locale].ranks);
+  const getCurRank = (sec) => {
+    let cur = null;
+    for (const r of getRanks()) if (sec >= r[0]) cur = r[3];
+    return cur || (stealth ? 'L0 INIT' : (locale === 'en' ? 'Warmup' : '热身学徒'));
+  };
+
+  function posHit() {
+    const h = elTrack.clientHeight || 200;
+    const hitY = Math.round(h * 0.78);
+    elHitLine.style.top = `${hitY}px`;
+    elHitGlow.style.top = `${hitY - 14}px`;
+    elHitLabel.style.top = `${hitY - 17}px`;
+    return { h, hitY };
+  }
+
+  function updateStickman(activeNote) {
+    const isAct = Boolean(activeNote);
+    const isLong = activeNote && activeNote.type === 'long';
+    document.getElementById('svgTelemetry').style.display = stealth ? 'block' : 'none';
+    document.getElementById('svgSeated').style.display = !stealth && postureId === 'seated' ? 'block' : 'none';
+    document.getElementById('svgStanding').style.display = !stealth && postureId === 'standing' ? 'block' : 'none';
+    if (stealth) return;
+
+    if (postureId === 'seated') {
+      ['Kegel', 'Calf', 'Stretch', 'Neck'].forEach((k) => {
+        document.getElementById('sitHl' + k).style.display = modeId === k.toLowerCase() ? 'block' : 'none';
+      });
+      document.getElementById('sitHlKegel').setAttribute('r', isAct ? '11' : '15');
+      document.getElementById('sitHead').setAttribute('cy', modeId === 'neck' ? (isLong ? '21' : isAct ? '26' : '24') : '24');
+      document.getElementById('sitArms').setAttribute('points', modeId === 'neck' ? (isLong ? '98,50 82,58 64,57' : isAct ? '98,40 80,50 64,54' : '98,46 80,56 64,56') : '98,46 80,56 64,56');
+      let leg = '98,74 74,74 74,104 64,104';
+      if (modeId === 'calf' && isAct) leg = isLong ? '98,74 74,70 72,96 63,104' : '98,74 74,71 73,98 63,104';
+      if (modeId === 'stretch' && isLong) leg = '98,74 68,74 40,74 37,65';
+      else if (modeId === 'stretch' && isAct) leg = '98,74 74,74 70,101 61,95';
+      document.getElementById('sitLeg').setAttribute('points', leg);
+      document.getElementById('sitArrow').setAttribute('opacity', isAct ? '1' : '0.25');
+    } else {
+      ['Kegel', 'Calf', 'Stretch', 'Neck'].forEach((k) => {
+        document.getElementById('stHl' + k).style.display = modeId === k.toLowerCase() ? 'block' : 'none';
+      });
+      document.getElementById('stHlKegel').setAttribute('r', isAct ? '10' : '14');
+      let headCy = 18, t1 = 26, t2 = 63;
+      let af = '104,37 86,51 66,51', ab = '104,37 110,50 108,60';
+      let lb = '104,63 108,84 108,104 101,104', lf = '104,63 98,84 98,104 89,104';
+      if (modeId === 'calf' && isAct) {
+        const lift = isLong ? 7 : 5;
+        headCy -= lift; t1 -= lift; t2 -= lift;
+        af = `104,${37-lift} 86,${49-Math.round(lift/2)} 66,51`;
+        lb = `104,${63-lift} 108,${82-lift} 105,${98-lift/2} 99,104`;
+        lf = `104,${63-lift} 98,${82-lift} 96,${98-lift/2} 90,104`;
+      } else if (modeId === 'stretch') {
+        if (isLong) { lf = '104,63 112,83 128,72 133,67'; ab = '104,37 118,54 127,69'; }
+        else if (isAct) { lf = '104,63 83,65 83,88 76,88'; }
+      } else if (modeId === 'neck') {
+        if (isLong) { headCy = 16; af = '104,39 124,48 138,40'; ab = '104,39 122,52 134,47'; }
+        else if (isAct) { headCy = 20; af = '104,31 86,46 66,51'; }
+      }
+      document.getElementById('stHead').setAttribute('cy', String(headCy));
+      document.getElementById('stTorso').setAttribute('y1', String(t1));
+      document.getElementById('stTorso').setAttribute('y2', String(t2));
+      document.getElementById('stArmFront').setAttribute('points', af);
+      document.getElementById('stArmBack').setAttribute('points', ab);
+      document.getElementById('stLegBack').setAttribute('points', lb);
+      document.getElementById('stLegFront').setAttribute('points', lf);
+      document.getElementById('stArrow').setAttribute('opacity', isAct ? '1' : '0.25');
+    }
+  }
+
+  function renderUI() {
+    const m = MODES[modeId];
+    const v = getVariant();
+    const isEn = locale === 'en';
+    const pLbl = postureId === 'seated' ? (isEn ? 'Seated' : '坐姿') : (isEn ? 'Standing' : '站姿');
+    const pIcon = postureId === 'seated' ? '🪑' : '🧍';
+    const pStealth = postureId === 'seated' ? 'ENV_SIT' : 'ENV_STAND';
+    const themeLbl = THEME_LABELS[locale][themeId];
+
+    document.body.classList.toggle('stealth', stealth);
+    elTfRoot.setAttribute('data-tf-theme', themeId);
+    elDrawer.classList.toggle('open', drawerOpen);
+    elLauncher.classList.toggle('open', drawerOpen);
+    elLauncher.classList.toggle('running', running);
+    document.getElementById('btnToggleDrawer').textContent = drawerOpen ? '收起右侧插件' : '展开右侧插件';
+
+    document.getElementById('modePill').textContent = stealth
+      ? `${m.stealthTitle} · ${pStealth}`
+      : `${pIcon} ${pLbl} · ${m.icon} ${v.name}`;
+
+    document.getElementById('tfTitle').innerHTML = stealth
+      ? `<span class="tf-title-accent">${m.stealthTitle} (${pStealth})</span>`
+      : `<span>${m.icon}</span><span>${v.name}</span><span style="opacity:0.45">·</span><span class="tf-title-accent">${pLbl}</span>`;
+    document.getElementById('tfBpmChip').textContent = stealth ? `${m.bpm}Hz` : `${m.bpm} BPM`;
+    document.getElementById('trackPhaseTag').textContent = stealth
+      ? `${m.bpm}Hz · ${pStealth}`
+      : `${pLbl} · ${m.bpm} BPM ${isEn ? 'Active' : '节奏'}`;
+    document.getElementById('hitLabel').textContent = stealth ? 'EXEC_LINE' : (isEn ? 'HIT LINE' : '判定线');
+
+    document.getElementById('hdrLauncherIcon').textContent = stealth ? m.stealthIcon : m.icon;
+    document.getElementById('hdrLauncherLabel').textContent = stealth ? 'SysMon' : 'TokenFit';
+    document.getElementById('hdrLauncherReps').textContent = totalReps > 0 ? `(${totalReps})` : '';
+
+    // Top 4 prominent toggle buttons
+    document.getElementById('qBtnTheme').classList.toggle('on', themeId !== 'auto');
+    document.getElementById('qLblTheme').textContent = stealth || isEn ? 'Theme' : '主题';
+    document.getElementById('qSubTheme').textContent = themeLbl;
+
+    document.getElementById('qBtnPosture').classList.toggle('on', postureId === 'standing');
+    document.getElementById('qIcoPosture').textContent = stealth ? (postureId === 'seated' ? 'S0' : 'S1') : pIcon;
+    document.getElementById('qLblPosture').textContent = stealth ? 'Env' : (isEn ? 'Pose' : '姿态');
+    document.getElementById('qSubPosture').textContent = stealth ? `${pStealth.replace('ENV_','')} (P)` : `${pLbl} (P)`;
+
+    document.getElementById('qBtnStealth').classList.toggle('on', stealth);
+    document.getElementById('qIcoStealth').textContent = stealth ? '🛡️' : '👁️';
+    document.getElementById('qLblStealth').textContent = stealth ? 'Mask' : (isEn ? 'Stealth' : '防窥');
+    document.getElementById('qSubStealth').textContent = stealth
+      ? (isEn ? 'ON (S)' : '已开启 (S)')
+      : (isEn ? 'OFF (S)' : '已关闭 (S)');
+
+    document.getElementById('qBtnSound').classList.toggle('on', soundOn);
+    document.getElementById('qIcoSound').textContent = soundOn ? '🔊' : '🔇';
+    document.getElementById('qLblSound').textContent = stealth ? 'Beep' : (isEn ? 'Audio' : '音效');
+    document.getElementById('qSubSound').textContent = soundOn
+      ? (isEn ? 'ON (M)' : '已开启 (M)')
+      : (isEn ? 'Muted (M)' : '静音 (M)');
+
+    // Views
+    document.getElementById('viewReady').classList.toggle('active', view === 'ready');
+    document.getElementById('viewActive').classList.toggle('active', view === 'active');
+    document.getElementById('viewSummary').classList.toggle('active', view === 'summary');
+    ['btnPause', 'btnFinish', 'btnToLobby'].forEach((id) => {
+      document.getElementById(id).style.display = view === 'active' ? 'inline-flex' : 'none';
+    });
+
+    // Stats & Lobby labels
+    document.getElementById('initSysNote').textContent = isEn
+      ? 'DeepSeek Harness · Plugin [dsh-token-fit] mounted in right sidebar & session header (Seated/Standing × 4 Workouts × 4 Themes × zh/en · Zero Context Pollution)'
+      : 'DeepSeek Harness · 插件 [dsh-token-fit] 已挂载至右侧边栏与顶栏快捷入口（支持 🪑坐姿 / 🧍站姿 × 4 种微运动 × 4 套主题 × 中英双语 · 零上下文污染）';
+    document.getElementById('initUserMsg').innerHTML = isEn
+      ? 'Refactor concurrent token refresh in <code>src/auth/refresh.ts</code> with a single-flight mutex and add full integration tests.'
+      : '请重构 <code>src/auth/refresh.ts</code> 的 token 并发刷新逻辑，加入 single-flight 互斥锁并补齐全部集成测试。';
+    document.getElementById('initAsstMsg').innerHTML = isEn
+      ? 'Confirmed: <code>src/auth/refresh.ts</code> lacks a single-flight lock, causing intermittent <code>invalid_grant</code> errors under Refresh Token Rotation.<br/><br/>Click <b>🎵 TokenFit</b> in the top bar to experience the right-sidebar micro-workout panel — with adaptive frosted-glass skins, seated/standing hot-switch, and geek stealth telemetry.'
+      : '已确认 <code>src/auth/refresh.ts</code> 缺少并发互斥锁导致 Refresh Token Rotation 场景下偶发 <code>invalid_grant</code>。<br/><br/>点击顶栏 <b>🎵 TokenFit</b> 或上方 <b>「模拟 Agent 长耗时任务」</b> 即可体验完整右侧边栏微运动面板（支持毛玻璃皮肤融合、4 格醒目顶栏切换、坐/站双姿热切与极客防窥模式）。';
+    document.getElementById('composerInput').placeholder = isEn
+      ? 'Enter a dev prompt, or run /kegel, /calf stand, /stretch, /neck...'
+      : '输入开发指令模拟 Agent 任务，或输入 /kegel、/calf stand、/stretch 站、/neck...';
+    document.getElementById('btnSend').textContent = isEn ? 'Send' : '发送';
+    document.getElementById('hintCmds').textContent = isEn
+      ? 'Commands: /kegel · /calf · /stretch · /neck [sit|stand] [1m|2m|3m]'
+      : '命令：/kegel · /calf · /stretch · /neck [sit|stand] [1m|2m|3m]';
+    document.getElementById('hintKeys').textContent = isEn
+      ? 'Keys: P Pose · Space Pause · S Stealth · M Audio · Esc Boss Key'
+      : '快捷键：P 坐/站姿 · Space 暂停 · S 防窥 · M 音效 · Esc 隐藏';
+
+    document.getElementById('readyReps').textContent = String(totalReps);
+    document.getElementById('readyMins').textContent = `${Math.floor(totalSec / 60)}m`;
+    document.getElementById('lblStatReps').textContent = stealth ? 'Cycles' : (isEn ? 'Today Reps' : '今日总次数');
+    document.getElementById('lblStatMins').textContent = stealth ? 'Uptime' : (isEn ? 'Active Time' : '累计活跃');
+    document.getElementById('lblStatStreak').textContent = stealth ? 'Nodes' : (isEn ? 'Streak' : '连续打卡');
+    document.getElementById('lblPostureSec').textContent = stealth ? 'Runtime Context' : (isEn ? 'Desk Posture' : '选择工位姿态');
+    document.getElementById('lblPostureHint').textContent = stealth ? 'hot-toggle (P)' : (isEn ? 'Seated / Standing' : '普通桌 / 升降桌');
+    document.getElementById('lblModeSec').textContent = stealth ? 'Telemetry Profile' : (isEn ? 'Workout Mode' : '选择运动模式');
+    document.getElementById('lblModeHint').textContent = stealth ? 'hot-swap' : (isEn ? 'Hot-swap anytime' : '支持跟练中热切');
+    document.getElementById('dur1').textContent = isEn ? '1 min' : '1 分钟';
+    document.getElementById('dur2').textContent = isEn ? '2 min' : '2 分钟';
+    document.getElementById('dur3').textContent = isEn ? '3 min' : '3 分钟';
+    document.getElementById('thLblAuto').textContent = THEME_LABELS[locale].auto;
+    document.getElementById('thLblAurora').textContent = THEME_LABELS[locale].aurora;
+    document.getElementById('thLblDaylight').textContent = THEME_LABELS[locale].daylight;
+    document.getElementById('thLblMidnight').textContent = THEME_LABELS[locale].midnight;
+    document.getElementById('lblElapsed').textContent = stealth ? 'UPTIME' : (isEn ? 'Elapsed' : '已坚持');
+    document.getElementById('lblSurpass').textContent = stealth ? 'P-RANK' : (isEn ? 'Top' : '超越');
+    document.getElementById('lblReps').textContent = stealth ? 'CYCLES' : (isEn ? 'Reps' : '本次');
+    document.getElementById('btnPause').textContent = paused ? (stealth ? 'Resume' : (isEn ? 'Resume' : '继续')) : (stealth ? 'Freeze' : (isEn ? 'Pause' : '暂停'));
+    document.getElementById('btnFinish').textContent = stealth ? 'Detach' : (isEn ? 'Finish' : '结算');
+    document.getElementById('btnToLobby').textContent = stealth ? 'Profiles' : (isEn ? 'Modes' : '切模式');
+    document.getElementById('kbdPose').textContent = isEn ? 'Pose' : '姿';
+    document.getElementById('kbdBoss').textContent = stealth ? 'Detach' : (isEn ? 'Boss Key' : '老板键');
+    document.getElementById('btnLobbySit').textContent = stealth ? 'ENV_SIT' : (isEn ? '🪑 Seated Desk' : '🪑 坐姿工位');
+    document.getElementById('btnLobbyStand').textContent = stealth ? 'ENV_STAND' : (isEn ? '🧍 Standing Desk' : '🧍 站姿升降桌');
+    document.getElementById('btnActiveSit').textContent = stealth ? 'ENV_SIT' : (isEn ? '🪑 Seated' : '🪑 坐姿');
+    document.getElementById('btnActiveStand').textContent = stealth ? 'ENV_STAND' : (isEn ? '🧍 Standing' : '🧍 站姿');
+    document.querySelectorAll('.posture-btn').forEach((b) => b.classList.toggle('active', b.dataset.posture === postureId));
+    document.querySelectorAll('.theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.theme === themeId));
+
+    document.getElementById('lblConfigTitle').textContent = stealth ? `Telemetry · ${m.bpm}Hz` : (isEn ? `Rhythm · ${m.bpm} BPM` : `节奏配置 · ${m.bpm} BPM`);
+    document.getElementById('lblEpTag').textContent = stealth ? `profile:${modeId}` : v.tag;
+    document.getElementById('btnStartInside').textContent = stealth
+      ? `Attach ${m.stealthTitle} [${pStealth}]`
+      : (isEn ? `Start ${pLbl} · ${v.name}` : `开始「${pLbl} · ${v.name}」`);
+
+    document.getElementById('modeGrid').innerHTML = MODE_ORDER.map((id) => {
+      const item = MODES[id];
+      const iv = getVariant(id);
+      const sel = id === modeId ? 'selected' : '';
+      return `<button type="button" class="mode-card ${sel}" data-mode="${id}">
+        <div class="mode-card-top"><span>${stealth ? item.stealthTitle.replace('[SysMon] ','') : `${item.icon} ${iv.name}`}</span><span class="stealth-badge">${item.bpm} BPM</span></div>
+        <div class="mode-desc">${stealth ? `profile: ${id}_${postureId}` : iv.desc}</div>
+        <div class="mode-meta"><span>${iv.tag}</span><span>${byMode[id]} ${isEn ? 'reps' : '次'}</span></div>
+      </button>`;
+    }).join('');
+
+    document.getElementById('activeModeTabs').innerHTML = MODE_ORDER.map((id) => {
+      const item = MODES[id];
+      return `<button type="button" class="active-mode-tab ${id === modeId ? 'active' : ''}" data-mode="${id}">${stealth ? item.stealthIcon : `${item.icon} ${item[locale].short}`}</button>`;
+    }).join('');
+
+    renderRankStrip();
+    updateStickman(null);
+  }
+
+  function renderRankStrip() {
+    const ranks = getRanks();
+    let cur = -1;
+    ranks.forEach((r, i) => { if (elapsedSec >= r[0]) cur = i; });
+    document.getElementById('rankStrip').innerHTML = ranks.map((r, i) => {
+      const cls = i === cur ? 'current' : (elapsedSec >= r[0] ? 'reached' : '');
+      return `<div class="rank-chip ${cls}"><span class="r-pct">${r[1]}%</span><span>${r[2]}</span></div>`;
+    }).join('');
+  }
+
+  function startTraining(dur = selectedDur, fromAgent = false) {
+    selectedDur = dur;
+    elapsedSec = 0;
+    sessionReps = 0;
+    paused = false;
+    running = true;
+    autoOpened = fromAgent;
+    notes = MODES[modeId].build(selectedDur, getVariant());
+    lastTs = null;
+    drawerOpen = true;
+    view = 'active';
+    document.getElementById('companionBanner').classList.toggle('show', agentRunning);
+    renderUI();
+    requestAnimationFrame(posHit);
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function finishTraining(showSummary = true, collapse = false, tokens = null) {
+    const prevSec = elapsedSec, prevReps = sessionReps, was = running;
+    running = false; paused = false; autoOpened = false;
+    document.getElementById('companionBanner').classList.remove('show');
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (was && prevSec >= 2) totalSec += prevSec;
+    if (showSummary && was && prevSec >= 2) {
+      const rank = getCurRank(prevSec);
+      const v = getVariant();
+      const div = document.createElement('div');
+      div.className = 'plugin-toast';
+      const tok = tokens ? ` · 消耗 ${tokens} Tokens` : '';
+      div.innerHTML = `<span>✔ ${MODES[modeId].icon} 「${v.name}」结算：坚持 ${Math.floor(prevSec)}s · 达成 [${rank}]${tok} / 完成 ${prevReps} 次</span><span class="toast-tag">不写入对话上下文</span>`;
+      elChat.appendChild(div);
+      elChat.scrollTop = elChat.scrollHeight;
+      document.getElementById('sumRank').textContent = rank;
+      document.getElementById('sumDetail').textContent = `坚持 ${Math.floor(prevSec)}s · 完成 ${prevReps} 次`;
+      view = collapse ? 'ready' : 'summary';
+      if (collapse) drawerOpen = false;
+    } else {
+      view = 'ready';
+      if (collapse) drawerOpen = false;
+    }
+    renderUI();
+  }
+
+  function loop(ts) {
+    if (!running) { rafId = null; return; }
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (!paused) {
+      elapsedSec += dt;
+      if (elapsedSec >= selectedDur) { finishTraining(true, false); return; }
+    }
+    let activeNote = null;
+    for (const n of notes) {
+      if (elapsedSec >= n.start && elapsedSec <= n.start + n.dur) {
+        activeNote = n;
+        if (!n.counted) {
+          n.counted = true;
+          sessionReps++; totalReps++; byMode[modeId]++;
+          document.getElementById('hdrLauncherReps').textContent = `(${totalReps})`;
+        }
+        break;
+      }
+    }
+    const v = getVariant();
+    document.getElementById('activeRemain').textContent = fmt(selectedDur - elapsedSec);
+    document.getElementById('activeElapsed').textContent = fmt(elapsedSec);
+    document.getElementById('activeSurpass').textContent = `${Math.min(99, Math.floor((elapsedSec / selectedDur) * 99))}%`;
+    document.getElementById('activeReps').textContent = String(sessionReps);
+    document.getElementById('activeRankBadge').textContent = getCurRank(elapsedSec);
+    document.getElementById('activeProgressFill').style.width = `${(elapsedSec / selectedDur) * 100}%`;
+    document.getElementById('trackRepTag').textContent = stealth ? `CYC ${sessionReps}` : `REPS ${sessionReps}`;
+    renderRankStrip();
+
+    elHitGlow.classList.toggle('active', Boolean(activeNote));
+    document.getElementById('cueAction').classList.toggle('active', Boolean(activeNote));
+    updateStickman(activeNote);
+
+    if (activeNote) {
+      const pair = activeNote.type === 'short' ? v.cS : v.cL;
+      document.getElementById('cueAction').textContent = stealth ? activeNote.sLabel : pair[0];
+      document.getElementById('cueSub').textContent = stealth ? 'telemetry_stream: active' : pair[1];
+    } else {
+      document.getElementById('cueAction').textContent = stealth ? 'IDLE' : v.cR[0];
+      document.getElementById('cueSub').textContent = stealth ? 'pressure: 21% · nominal' : v.cR[1];
+    }
+
+    if (stealth && ts - lastTelTick > 110) {
+      lastTelTick = ts;
+      const targetY = activeNote ? (activeNote.type === 'short' ? 12 : 18) : 50;
+      telemetryPts.shift();
+      telemetryPts.push(Math.max(8, Math.min(58, targetY + (Math.random() - 0.5) * 8)));
+      document.getElementById('telemetryLine').setAttribute('points', telemetryPts.map((y, i) => `${4 + i * 6},${y.toFixed(1)}`).join(' '));
+    }
+
+    if (drawerOpen && view === 'active') {
+      const { h: stageH, hitY } = posHit();
+      const pxPerSec = Math.max(62, Math.round(stageH * 0.30));
+      const html = [];
+      for (const n of notes) {
+        const yBot = hitY - (n.start - elapsedSec) * pxPerSec;
+        const h = Math.max(22, n.dur * pxPerSec);
+        const yTop = yBot - h;
+        if (yBot < -24 || yTop > stageH + 24) continue;
+        html.push(`<div class="note ${n.type}" style="top:${yTop.toFixed(1)}px;height:${h.toFixed(1)}px;">${stealth ? n.sLabel : n.label}</div>`);
+      }
+      elNotes.innerHTML = html.join('');
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function setPosture(p) {
+    if (p === postureId) return;
+    postureId = p;
+    if (running) {
+      const v = getVariant();
+      for (const n of notes) if (n.start + n.dur >= elapsedSec) n.label = n.type === 'short' ? v.nS : v.nL;
+    }
+    renderUI();
+  }
+
+  function simulateAgent(promptText) {
+    if (agentRunning) return;
+    agentRunning = true;
+    agentTimers.forEach(clearTimeout); agentTimers = [];
+    const u = document.createElement('div');
+    u.className = 'msg user';
+    u.innerHTML = `<div class="msg-role">YOU · 刚刚</div><div class="msg-bubble"></div>`;
+    u.querySelector('.msg-bubble').textContent = promptText;
+    elChat.appendChild(u);
+
+    const a = document.createElement('div');
+    a.className = 'msg assistant';
+    a.innerHTML = `<div class="msg-role"><span class="dot-ind"></span>DEEPSEEK-REASONER · 执行中</div>
+      <div class="think-card"><div class="think-head"><span class="st">⠋ [Thinking...] 正在分析依赖并规划并发刷新锁...</span><span>running</span></div><div class="tl"></div></div>`;
+    elChat.appendChild(a);
+    elChat.scrollTop = elChat.scrollHeight;
+
+    agentTimers.push(setTimeout(() => { if (!running) startTraining(selectedDur, true); }, 1500));
+    agentTimers.push(setTimeout(() => {
+      a.querySelector('.st').textContent = '✓ [Thinking...] 已定位 2 处竞态条件，开始重构';
+      const l = document.createElement('div'); l.className = 'tool-line'; l.textContent = '├─ [Tool: edit_file] src/auth/refresh.ts ... OK';
+      a.querySelector('.tl').appendChild(l); elChat.scrollTop = elChat.scrollHeight;
+    }, 3200));
+    agentTimers.push(setTimeout(() => {
+      const l = document.createElement('div'); l.className = 'tool-line'; l.textContent = '└─ [Tool: pytest] Running 42 integration tests...';
+      a.querySelector('.tl').appendChild(l); elChat.scrollTop = elChat.scrollHeight;
+    }, 6200));
+    agentTimers.push(setTimeout(() => {
+      const b = document.createElement('div'); b.className = 'msg-bubble';
+      b.textContent = '已完成重构并通过全部 42 项集成测试（耗时 12.4s，消耗 14.2k Tokens）。';
+      a.appendChild(b); elChat.scrollTop = elChat.scrollHeight;
+      agentRunning = false;
+      if (running && autoOpened) finishTraining(true, true, '14.2k');
+    }, 12400));
+  }
+
+  // Events
+  const toggleDrawer = () => { drawerOpen = !drawerOpen; renderUI(); if (drawerOpen && view === 'active') requestAnimationFrame(posHit); };
+  document.getElementById('btnToggleDrawer').addEventListener('click', toggleDrawer);
+  elLauncher.addEventListener('click', toggleDrawer);
+  document.getElementById('btnQuickStart').addEventListener('click', () => startTraining(selectedDur, false));
+  document.getElementById('btnStartInside').addEventListener('click', () => startTraining(selectedDur, false));
+  document.getElementById('btnRestart').addEventListener('click', () => startTraining(selectedDur, false));
+  document.getElementById('btnBackLobby').addEventListener('click', () => { view = 'ready'; renderUI(); });
+  document.getElementById('btnSimAgent').addEventListener('click', () => simulateAgent('请重构 src/auth/refresh.ts 并跑完 42 项集成测试'));
+  document.getElementById('btnLangToggle').addEventListener('click', () => {
+    locale = locale === 'zh' ? 'en' : 'zh';
+    if (running) {
+      const v = getVariant();
+      for (const n of notes) if (n.start + n.dur >= elapsedSec) n.label = n.type === 'short' ? v.nS : v.nL;
+    }
+    renderUI();
+  });
+
+  document.getElementById('qBtnTheme').addEventListener('click', () => {
+    themeId = THEMES[(THEMES.indexOf(themeId) + 1) % THEMES.length];
+    renderUI();
+  });
+  document.getElementById('qBtnPosture').addEventListener('click', () => setPosture(postureId === 'seated' ? 'standing' : 'seated'));
+  document.getElementById('qBtnStealth').addEventListener('click', () => { stealth = !stealth; renderUI(); });
+  document.getElementById('qBtnSound').addEventListener('click', () => { soundOn = !soundOn; renderUI(); });
+
+  document.getElementById('themeRow').addEventListener('click', (e) => {
+    const b = e.target.closest('.theme-pill'); if (b) { themeId = b.dataset.theme; renderUI(); }
+  });
+  ['lobbyPostureSeg', 'activePostureSeg'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', (e) => {
+      const b = e.target.closest('.posture-btn'); if (b) setPosture(b.dataset.posture);
+    });
+  });
+  document.getElementById('modeGrid').addEventListener('click', (e) => {
+    const c = e.target.closest('.mode-card'); if (c) { modeId = c.dataset.mode; renderUI(); }
+  });
+  document.getElementById('activeModeTabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.active-mode-tab');
+    if (t && t.dataset.mode !== modeId) { modeId = t.dataset.mode; startTraining(selectedDur, autoOpened); }
+  });
+  document.getElementById('durPills').addEventListener('click', (e) => {
+    const b = e.target.closest('.dur-pill');
+    if (b) { selectedDur = Number(b.dataset.dur); document.querySelectorAll('.dur-pill').forEach((x) => x.classList.toggle('selected', x === b)); }
+  });
+  document.getElementById('btnPause').addEventListener('click', () => { paused = !paused; document.getElementById('btnPause').textContent = paused ? '继续' : '暂停'; });
+  document.getElementById('btnFinish').addEventListener('click', () => finishTraining(true, false));
+  document.getElementById('btnToLobby').addEventListener('click', () => finishTraining(false, false));
+  document.getElementById('btnBoss').addEventListener('click', () => finishTraining(false, true));
+  document.getElementById('btnPinSession').addEventListener('click', () => { autoOpened = false; document.getElementById('btnPinSession').style.display = 'none'; });
+
+  document.getElementById('composerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = document.getElementById('composerInput').value.trim();
+    if (!val) return;
+    document.getElementById('composerInput').value = '';
+    if (val.startsWith('/kegel')) { modeId = 'kegel'; startTraining(120, false); }
+    else if (val.startsWith('/calf')) { modeId = 'calf'; if (/stand|站/.test(val)) postureId = 'standing'; startTraining(120, false); }
+    else if (val.startsWith('/stretch')) { modeId = 'stretch'; if (/stand|站/.test(val)) postureId = 'standing'; startTraining(120, false); }
+    else if (val.startsWith('/neck')) { modeId = 'neck'; if (/stand|站/.test(val)) postureId = 'standing'; startTraining(120, false); }
+    else simulateAgent(val);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement.tagName === 'INPUT' && e.key !== 'Escape') return;
+    if (e.key === 'Escape') finishTraining(false, true);
+    else if (e.key.toLowerCase() === 'p') setPosture(postureId === 'seated' ? 'standing' : 'seated');
+    else if (e.key.toLowerCase() === 's') { stealth = !stealth; renderUI(); }
+    else if (e.key.toLowerCase() === 'm') { soundOn = !soundOn; renderUI(); }
+    else if (e.code === 'Space' && running) { e.preventDefault(); paused = !paused; }
+  });
+
+  renderUI();
+})();
+</script>
+</body>
+</html>
