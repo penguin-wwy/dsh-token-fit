@@ -68,19 +68,33 @@
 
 ## 快速安装
 
-### 安装到 DeepSeek Harness
+### 一行直装（推荐）
+
+仓库已包含预构建产物，支持通过 `dsh plugin` 直接从 GitHub 安装（无需本地编译）：
 
 ```bash
-# 从本地仓库安装到 desktop profile（支持 link 热更新）
-dsh plugin --profile desktop add link:/path/to/dsh-token-fit
-# 或安装到 web profile
-dsh plugin --profile web add /path/to/dsh-token-fit
+# Desktop 版（desktop profile）
+dsh plugin --profile desktop add github:penguin-wwy/dsh-token-fit
 
-# 或直接从 Git 仓库安装
-dsh plugin --profile desktop add git+https://github.com/penguin-wwy/dsh-token-fit.git
+# Web 版（web profile）
+dsh plugin --profile web add github:penguin-wwy/dsh-token-fit
 ```
 
 重启 DeepSeek Harness 后，点击会话顶栏的 **🎵 TokenFit** 按钮，或在右侧边栏 Guide 页选择 **「TokenFit 工位微运动」** 即可开练。
+
+### 从源码安装（二次开发 / 热更新）
+
+> 环境要求：Node.js `>= 20`。
+
+```bash
+git clone https://github.com/penguin-wwy/dsh-token-fit.git
+cd dsh-token-fit
+npm install
+npm run build
+dsh plugin --profile desktop add "link:$(pwd)"
+```
+
+> 后续升级：直接安装用户可重新执行上述 `dsh plugin ... add` 命令；源码链接用户执行 `git pull && npm install && npm run build` 后重启或刷新 DeepSeek Harness 即可。
 
 ---
 

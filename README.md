@@ -68,19 +68,33 @@ Hit **`S`** (or click the prominent **Stealth** button on the top bar), and `dsh
 
 ## Quick Install
 
-### Install into DeepSeek Harness
+### One-Line Install from GitHub (Recommended)
+
+Prebuilt host and browser bundles are committed in `dist/`, so you can install straight from GitHub with zero local build step:
 
 ```bash
-# Install into the desktop or web profile from a local clone
-dsh plugin --profile desktop add link:/path/to/dsh-token-fit
-# or for the web profile:
-dsh plugin --profile web add /path/to/dsh-token-fit
+# Desktop profile
+dsh plugin --profile desktop add github:penguin-wwy/dsh-token-fit
 
-# Or install directly from Git
-dsh plugin --profile desktop add git+https://github.com/penguin-wwy/dsh-token-fit.git
+# Web profile
+dsh plugin --profile web add github:penguin-wwy/dsh-token-fit
 ```
 
 Restart DeepSeek Harness, then click **🎵 TokenFit** in the session top bar or pick **TokenFit Desk Workouts** from the right sidebar guide page.
+
+### Install from Source (Local Development)
+
+> Prerequisites: Node.js `>= 20`.
+
+```bash
+git clone https://github.com/penguin-wwy/dsh-token-fit.git
+cd dsh-token-fit
+npm install
+npm run build
+dsh plugin --profile desktop add "link:$(pwd)"
+```
+
+> Updating later: re-run the `dsh plugin ... add` command above, or for a linked local clone run `git pull && npm install && npm run build` and reload/restart DeepSeek Harness.
 
 ---
 

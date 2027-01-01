@@ -1,0 +1,10 @@
+import type { ExerciseModeId, PostureId, TokenFitConfig, TokenFitPrefs, TokenFitStats } from './types.js';
+export declare function getTodayKey(now?: Date): string;
+export declare function createEmptyStats(dateKey?: string, streakDays?: number): TokenFitStats;
+export declare function rolloverStatsIfNeeded(stats: TokenFitStats, now?: Date): TokenFitStats;
+export declare function loadBrowserStats(now?: Date): TokenFitStats;
+export declare function saveBrowserStats(stats: TokenFitStats): void;
+export declare function recordRep(stats: TokenFitStats, modeId: ExerciseModeId, postureId: PostureId, now?: Date): TokenFitStats;
+export declare function recordDuration(stats: TokenFitStats, elapsedSec: number, now?: Date): TokenFitStats;
+export declare function loadBrowserPrefs(defaults: TokenFitConfig): TokenFitPrefs;
+export declare function saveBrowserPrefs(prefs: TokenFitPrefs): void;

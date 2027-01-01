@@ -1,0 +1,2 @@
+# Collapse prebuilt plugin artifacts in GitHub diffs and exclude them from language stats
+dist/** linguist-generated=true
