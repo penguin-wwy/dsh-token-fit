@@ -1,0 +1,50 @@
+name: Bug Report / 问题反馈
+description: Report a bug or compatibility issue in DeepSeek Harness / 反馈插件 Bug 或 DSH 兼容问题
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened? / 问题描述
+      description: Briefly describe what went wrong and what you expected.
+      placeholder: e.g. Right sidebar tab did not appear after restarting DSH...
+    validations:
+      required: true
+
+  - type: input
+    id: dsh_version
+    attributes:
+      label: DeepSeek Harness Version / DSH 版本
+      placeholder: e.g. 0.4.0-rc.1 (desktop / web)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Install Method / 安装方式
+      options:
+        - "dsh plugin add github:penguin-wwy/dsh-token-fit"
+        - "Local source (dsh plugin add link:...)"
+        - "npm / tgz package"
+        - "Offline demo/index.html"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      placeholder: |
+        1. Install plugin...
+        2. Open right sidebar...
+        3. Press S / P...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Logs or Screenshots / 控制台日志或截图
+      description: If using DSH Desktop with developerTools enabled, paste any `[dsh-token-fit]` warnings or errors from DevTools Console.
+      render: text

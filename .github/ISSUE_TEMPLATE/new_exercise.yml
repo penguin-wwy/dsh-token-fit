@@ -1,0 +1,38 @@
+name: New Workout Mode / 新运动模式提案
+description: Suggest a new desk micro-workout mode (e.g. eye rest, wrist stretch, box breathing) / 提议新的工位微运动模式
+labels: ["enhancement"]
+body:
+  - type: input
+    id: mode_name
+    attributes:
+      label: Workout Name / 运动名称
+      placeholder: e.g. Wrist Stretch / 手腕放松
+    validations:
+      required: true
+
+  - type: textarea
+    id: movements
+    attributes:
+      label: Seated & Standing Movements / 坐姿与站姿动作设计
+      description: Describe how this workout works at a regular desk and a standing desk.
+      placeholder: |
+        - Seated: ...
+        - Standing: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: rhythm
+    attributes:
+      label: Rhythm & Timing / 节拍与时长建议
+      placeholder: e.g. 60 BPM, 4s stretch hold + 3s release
+    validations:
+      required: false
+
+  - type: input
+    id: stealth_idea
+    attributes:
+      label: Stealth Skin Idea (Optional) / 极客防窥伪装主题（可选）
+      placeholder: e.g. [SysMon] PCIe Bus / IRQ_SYNC
+    validations:
+      required: false
