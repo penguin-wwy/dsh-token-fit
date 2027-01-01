@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   formatClock,
+  getEffectiveBpm,
   getMode,
   getModeShortName,
   getModeUnitLabel,
@@ -40,6 +41,7 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
 
   const { prefs, stats, locale } = snap;
   const mode = getMode(prefs.modeId);
+  const effectiveBpm = getEffectiveBpm(prefs.modeId, prefs.postureId);
   const posture = getPosture(prefs.postureId);
   const postureLabel = getPostureLabel(prefs.postureId, locale);
   const variant = getPostureVariant(prefs.modeId, prefs.postureId, locale);
@@ -93,7 +95,7 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
   }, [snap.running, store]);
 
   const hitY = Math.round(stageHeight * 0.78);
-  const pxPerSec = Math.max(60, Math.round(stageHeight * 0.29));
+  const pxPerSec = Math.max(26, Math.round(stageHeight * 0.30 * mode.scrollSpeed));
 
   const visibleNotes =
     snap.view === 'active'
@@ -111,13 +113,22 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
       : variant.cues.long
     : variant.cues.rest;
 
-  const cueTitle = snap.activeNote
+  const baseCueTitle = snap.activeNote
     ? stealth
       ? snap.activeNote.stealthLabel || activeCue.stealthTitle
       : snap.activeNote.customCue || activeCue.title
     : stealth
       ? activeCue.stealthTitle
       : activeCue.title;
+
+  const showHoldCountdown = Boolean(snap.activeNote && snap.activeNote.dur >= 2.5);
+  const cueTitle = showHoldCountdown
+    ? `${baseCueTitle} · ${
+        stealth
+          ? `${snap.noteRemainSec.toFixed(1)}s`
+          : t(locale, 'holdRemain', { sec: snap.noteRemainSec.toFixed(1) })
+      }`
+    : baseCueTitle;
 
   const cueSub = stealth ? activeCue.stealthSub : activeCue.sub;
 
@@ -131,15 +142,15 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
   const phaseText =
     snap.elapsedSec < 24
       ? stealth
-        ? `${mode.bpm}Hz · ${posture.stealthLabel}`
-        : t(locale, 'phaseWarmup', { posture: postureLabel, bpm: mode.bpm })
+        ? `${effectiveBpm}Hz · ${posture.stealthLabel}`
+        : t(locale, 'phaseWarmup', { posture: postureLabel, bpm: effectiveBpm })
       : snap.elapsedSec < 72
         ? stealth
-          ? `${mode.bpm}Hz · STEADY`
-          : t(locale, 'phaseSteady', { posture: postureLabel, bpm: mode.bpm })
+          ? `${effectiveBpm}Hz · STEADY`
+          : t(locale, 'phaseSteady', { posture: postureLabel, bpm: effectiveBpm })
         : stealth
-          ? `${mode.bpm}Hz · PEAK`
-          : t(locale, 'phasePeak', { posture: postureLabel, bpm: mode.bpm });
+          ? `${effectiveBpm}Hz · PEAK`
+          : t(locale, 'phasePeak', { posture: postureLabel, bpm: effectiveBpm });
 
   const legend = stealth ? mode.stealthLegend : variant.legend;
   const currentThemeOpt = THEME_OPTIONS.find((item) => item.id === prefs.themeId) ?? THEME_OPTIONS[0];
@@ -168,7 +179,7 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
             )}
           </div>
           <span className="dsh-tf-bpm-chip">
-            {stealth ? `${mode.bpm}Hz` : `${mode.bpm} BPM`}
+            {stealth ? `${effectiveBpm}Hz` : `${effectiveBpm} BPM`}
           </span>
         </div>
 
@@ -337,7 +348,11 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
                       {stealth ? `profile: ${id}_${prefs.postureId}` : v.desc}
                     </div>
                     <div className="dsh-tf-mode-meta">
-                      <span>{stealth ? m.stealthSub : `${m.bpm} BPM`}</span>
+                      <span>
+                        {stealth
+                          ? `${getEffectiveBpm(id, prefs.postureId)}Hz`
+                          : `${getEffectiveBpm(id, prefs.postureId)} BPM`}
+                      </span>
                       <span>{t(locale, 'todayCount', { count })}</span>
                     </div>
                   </button>
@@ -349,7 +364,9 @@ export const TokenFitPanel: React.FC<TokenFitPanelProps> = ({ store }) => {
           <div className="dsh-tf-card">
             <div className="dsh-tf-section-head" style={{ marginBottom: 0 }}>
               <span>
-                {stealth ? `Telemetry · ${mode.bpm}Hz` : t(locale, 'configTitle', { bpm: mode.bpm })}
+                {stealth
+                  ? `Telemetry · ${effectiveBpm}Hz`
+                  : t(locale, 'configTitle', { bpm: effectiveBpm })}
               </span>
               <span style={{ color: 'var(--tf-accent)' }}>
                 {stealth ? mode.stealthSub : variant.tag}

@@ -150,4 +150,115 @@ describe('DeepSeek Harness plugin contract', () => {
     // Dispose cleanly
     for (const d of disposers) d();
   });
+
+  it('mounts cleanly under strict Cordis 4 Proxy where uninjected ctx properties throw', () => {
+    const clientBundlePath = resolve(process.cwd(), 'dist/client.js');
+    const code = readFileSync(clientBundlePath, 'utf8');
+
+    let registeredFactory = null;
+    vm.runInNewContext(code, {
+      window: {
+        __ModuleLoader__: {
+          load({ factory }) {
+            registeredFactory = factory;
+          },
+        },
+      },
+      console,
+      setTimeout,
+      clearTimeout,
+    });
+
+    const fakeReact = {
+      createElement: () => null,
+      Fragment: Symbol('Fragment'),
+      useEffect: () => {},
+      useRef: () => ({ current: null }),
+      useState: (v) => [v, () => {}],
+      useSyncExternalStore: (_sub, getSnap) => getSnap(),
+    };
+    const clientExports = registeredFactory((mod) => {
+      if (mod === 'react') return fakeReact;
+      throw new Error(`Unexpected external import: ${mod}`);
+    });
+
+    const registeredTabs = [];
+    const registeredSlots = [];
+    let currentLang = 'en';
+    let localeListener = null;
+    let openedKind = null;
+
+    const services = {
+      slots: {
+        inject: (_slot, cb) => cb(),
+        register: (target, comp) => {
+          registeredSlots.push({ target, comp });
+          return () => {};
+        },
+      },
+      locale: {
+        register: (_ns, dicts) => {
+          assert.deepEqual(Object.keys(dicts).sort(), ['en', 'zh']);
+          return () => {};
+        },
+        bind: () => (key) => (key === '__lang' ? currentLang : undefined),
+        getSnapshot: () => ({ active: currentLang }),
+        subscribe: (fn) => {
+          localeListener = fn;
+          return () => {};
+        },
+      },
+      sidebarRightTabs: {
+        register: (def) => {
+          registeredTabs.push(def);
+          return () => {};
+        },
+      },
+      sidebarRight: {
+        openTab: (kind) => {
+          openedKind = kind;
+        },
+        isExpanded: () => false,
+        setExpanded: () => {},
+      },
+    };
+
+    const makeStrictProxy = (allowedKeys) => {
+      const allowed = new Set(allowedKeys);
+      const base = {
+        get: (key) => services[key],
+        inject: (deps, cb) => {
+          const childCtx = makeStrictProxy([...allowed, ...deps]);
+          const disposer = cb(childCtx);
+          return { dispose: () => typeof disposer === 'function' && disposer() };
+        },
+        effect: (cb) => cb(),
+        on: () => () => {},
+      };
+      return new Proxy(base, {
+        get(target, prop, receiver) {
+          if (prop in target) return Reflect.get(target, prop, receiver);
+          if (prop === 'config') return undefined;
+          if (allowed.has(prop)) return services[prop];
+          throw new Error(`Cordis strict error: "${String(prop)}" is not in inject`);
+        },
+      });
+    };
+
+    const strictCtx = makeStrictProxy(clientExports.inject ?? []);
+    assert.doesNotThrow(() => clientExports.apply(strictCtx));
+
+    assert.equal(registeredTabs.length, 1);
+    assert.equal(registeredTabs[0].id, 'dsh-token-fit/panel');
+    assert.equal(registeredTabs[0].guide[0].title(), 'TokenFit Desk Workouts');
+
+    currentLang = 'zh';
+    if (localeListener) localeListener('zh');
+    assert.equal(registeredTabs[0].guide[0].title(), 'TokenFit 工位微运动');
+
+    const slotNames = registeredSlots.map((s) => s.target.name);
+    assert.ok(slotNames.includes('sidebar.right.pane.tab'));
+    assert.ok(slotNames.includes('conversation.session.header.utilities'));
+    assert.equal(openedKind, null);
+  });
 });

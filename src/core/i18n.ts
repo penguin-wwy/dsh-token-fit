@@ -68,6 +68,7 @@ export const ZH_UI = {
   surpass: '超越',
   thisSession: '本次',
   hitLine: '判定线',
+  holdRemain: '保持 {sec}s',
   phaseWarmup: '{posture} · {bpm} BPM 热身',
   phaseSteady: '{posture} · {bpm} BPM 标准',
   phasePeak: '{posture} · {bpm} BPM 加强',
@@ -157,6 +158,7 @@ export const EN_UI: Record<UiMessageKey, string> = {
   surpass: 'Top',
   thisSession: 'Reps',
   hitLine: 'HIT LINE',
+  holdRemain: '{sec}s left',
   phaseWarmup: '{posture} · {bpm} BPM Warmup',
   phaseSteady: '{posture} · {bpm} BPM Steady',
   phasePeak: '{posture} · {bpm} BPM Peak',
@@ -197,11 +199,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Stealth Kegel',
         stealthStars: 'Stealth ★★★★★',
         tag: 'Seated Pelvic Core',
-        desc: 'Quick pulses + 2.5s lifts, zero visible movement',
+        desc: 'Phased training: 3s warmup, crisp 0.4s pulses & 5s lifts',
         legend: {
-          short: 'Short block: Quick Pulse — contract pelvic floor briskly, then release',
-          long: 'Long bar: Hold & Lift — lift upward steadily for 2.5s while breathing',
-          rest: 'Blank gap: Relax — fully release tension before the next beat',
+          short: 'Short block: Quick Pulse (0.4s) — snappy fast-twitch contractions',
+          long: 'Long bar: Deep Lift (3–5s) — sustained upward lift while breathing',
+          rest: 'Blank gap: Relax — fully release tension between sets',
         },
         cues: {
           short: {
@@ -277,11 +279,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Seated Calf Raise',
         stealthStars: 'Stealth ★★★★☆',
         tag: 'Under-Desk Soleus Pump',
-        desc: 'Quiet under-desk heel lifts to boost leg circulation',
+        desc: 'Steady 10-rep pump sets + 4s peak soleus squeeze',
         legend: {
-          short: 'Short block: Heel Lift — press through forefoot & lift heels briskly',
-          long: 'Long bar: Peak Hold — hold heels at top for 2.2s, feel calves engage',
-          rest: 'Blank gap: Heels Down — rest feet flat and relax calves',
+          short: 'Short block: Pump Set (×10) — continuous rhythmic heel lifts',
+          long: 'Long bar: Peak Hold (4s) — squeeze calves at highest tiptoe',
+          rest: 'Blank gap: Shake Out — feet flat between pump sets',
         },
         cues: {
           short: {
@@ -310,11 +312,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Standing Calf Raise',
         stealthStars: 'Stealth ★★★★☆',
         tag: 'Bodyweight Calf Power',
-        desc: 'Light desk support tiptoe raises for lower-leg blood flow',
+        desc: 'Controlled 8-rep bodyweight raises + 5s peak pause',
         legend: {
-          short: 'Short block: Stand Raise — steady hands on desk, rise onto tiptoes',
-          long: 'Long bar: Top Pause — balance at peak tiptoe for 2.4s',
-          rest: 'Blank gap: Slow Lower — lower heels with control',
+          short: 'Short block: Controlled Raise (×8) — slow eccentric bodyweight lifts',
+          long: 'Long bar: Top Pause (5s) — isometric balance at peak tiptoe',
+          rest: 'Blank gap: Recover — lower heels softly and loosen ankles',
         },
         cues: {
           short: {
@@ -357,11 +359,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Seated Leg Stretch',
         stealthStars: 'Stealth ★★★☆☆',
         tag: 'Hamstring & Ankle Relief',
-        desc: 'Ankle pumps + alternating straight-leg flexes under desk',
+        desc: 'Calm 8–10s alternating straight-leg static stretches',
         legend: {
-          short: 'Short block: Ankle Pump — flex toes back firmly to activate ankles',
-          long: 'Long bar: Leg Extend — alternate straight left/right leg flex for 3.8s',
-          rest: 'Blank gap: Knees Bent — lower leg gently and breathe',
+          short: 'Short block: Ankle Warmup — gentle opening ankle pumps',
+          long: 'Long bar: Static Stretch (8–10s) — slow left/right leg extend & flex',
+          rest: 'Blank gap: Switch Sides (3.5s) — lower leg calmly & breathe',
         },
         cues: {
           short: {
@@ -391,11 +393,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Standing Leg Stretch',
         stealthStars: 'Stealth ★★★☆☆',
         tag: 'Standing Quad & Hip',
-        desc: 'Knee raises + alternating back heel-curl quad stretches',
+        desc: 'Slow 8–10s alternating standing quad-curl stretches',
         legend: {
-          short: 'Short block: Knee Raise — steady on desk, lift one knee gently',
-          long: 'Long bar: Quad Curl — curl heel back toward glute for 3.8s per side',
-          rest: 'Blank gap: Stand Easy — plant both feet and shake out legs',
+          short: 'Short block: Hip Warmup — gentle opening knee raises',
+          long: 'Long bar: Quad Stretch (8–10s) — hold heel toward glute per side',
+          rest: 'Blank gap: Switch Sides (3.5s) — plant feet & shake out legs',
         },
         cues: {
           short: {
@@ -439,11 +441,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Seated Neck & Traps',
         stealthStars: 'Stealth ★★★☆☆',
         tag: 'Trapezius Tension Relief',
-        desc: 'Shoulder shrugs + chin tuck scapular squeeze',
+        desc: 'Breath-paced 2.5s inhale shrugs + 6s chin-tuck holds',
         legend: {
-          short: 'Short block: Shrug Inhale — lift shoulders up then drop cleanly',
-          long: 'Long bar: Chin Tuck — depress shoulders & pinch blades for 3.2s',
-          rest: 'Blank gap: Drop & Exhale — let shoulders hang heavy',
+          short: 'Short block: Inhale Shrug (2.5s) — slow breath-in lift, then drop',
+          long: 'Long bar: Chin Tuck (6s) — depress shoulders & pinch blades gently',
+          rest: 'Blank gap: Long Exhale (4s) — let shoulders melt heavy',
         },
         cues: {
           short: {
@@ -472,11 +474,11 @@ export const EN_MODES: Record<ExerciseModeId, EnglishModePack> = {
         name: 'Standing Chest Open',
         stealthStars: 'Stealth ★★★☆☆',
         tag: 'Posture & Chest Opener',
-        desc: 'Standing shrugs + arms-back chest expansion for upright spine',
+        desc: 'Breath-paced 2.5s shrugs + 6s standing chest opener',
         legend: {
-          short: 'Short block: Stand Shrug — inhale shoulders high, release cleanly',
-          long: 'Long bar: Chest Open — draw arms back & open chest for 3.2s',
-          rest: 'Blank gap: Arms Loose — exhale with tall neutral spine',
+          short: 'Short block: Inhale Shrug (2.5s) — slow lift on inhale, drop clean',
+          long: 'Long bar: Chest Open (6s) — draw arms back & open rounded chest',
+          rest: 'Blank gap: Long Exhale (4s) — arms loose, tall neutral spine',
         },
         cues: {
           short: {

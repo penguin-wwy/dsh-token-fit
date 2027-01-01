@@ -5,6 +5,7 @@ import {
   EN_UI,
   formatClock,
   getCurrentRank,
+  getEffectiveBpm,
   getPostureVariant,
   MODE_ORDER,
   MODES,
@@ -19,7 +20,8 @@ describe('exercises catalog and chart generation', () => {
     assert.deepEqual(MODE_ORDER, ['kegel', 'calf', 'stretch', 'neck']);
     for (const modeId of MODE_ORDER) {
       const mode = MODES[modeId];
-      assert.ok(mode.bpm >= 80 && mode.bpm <= 140);
+      assert.ok(mode.bpm >= 50 && mode.bpm <= 140);
+      assert.ok(mode.scrollSpeed > 0.3 && mode.scrollSpeed <= 1.3);
       assert.equal(mode.ranks.length, 5);
       for (const postureId of Object.keys(POSTURES)) {
         const variant = mode.postureVariant[postureId];
@@ -29,6 +31,32 @@ describe('exercises catalog and chart generation', () => {
         assert.ok(variant.cues.rest.title.length > 0);
       }
     }
+  });
+
+  it('gives each exercise mode a genuinely distinct rhythm, tempo, and hold profile', () => {
+    const kegel = buildExerciseChart('kegel', 'seated', 120);
+    const calfSit = buildExerciseChart('calf', 'seated', 120);
+    const calfStand = buildExerciseChart('calf', 'standing', 120);
+    const stretch = buildExerciseChart('stretch', 'seated', 120);
+    const neck = buildExerciseChart('neck', 'seated', 120);
+
+    // Kegel has snappy fast-twitch pulses (0.4s) and deep 5s lifts
+    assert.ok(kegel.some((n) => n.type === 'short' && n.dur <= 0.45));
+    assert.ok(kegel.some((n) => n.type === 'long' && n.dur >= 5.0));
+
+    // Calf seated is faster than standing bodyweight raises
+    assert.ok(getEffectiveBpm('calf', 'seated') > getEffectiveBpm('calf', 'standing'));
+    assert.ok(calfSit.length > calfStand.length);
+
+    // Stretch uses calm static 8-10s holds with slow visual scroll
+    const stretchLongs = stretch.filter((n) => n.type === 'long');
+    assert.ok(stretchLongs.length >= 6);
+    assert.ok(stretchLongs.every((n) => n.dur >= 8.0));
+    assert.ok(MODES.stretch.scrollSpeed < MODES.kegel.scrollSpeed * 0.5);
+
+    // Neck uses mindful 2.5s inhale shrugs and 6s holds
+    assert.ok(neck.some((n) => n.type === 'short' && n.dur >= 2.0));
+    assert.ok(neck.some((n) => n.type === 'long' && n.dur >= 6.0));
   });
 
   it('builds strictly ordered, non-overlapping charts within session bounds', () => {

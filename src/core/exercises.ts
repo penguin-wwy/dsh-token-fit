@@ -45,25 +45,26 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
     icon: '🎵',
     cmd: '/kegel',
     bpm: 120,
+    scrollSpeed: 1.12,
     unitLabel: '提肛',
     stealthTitle: '[SysMon] Heap & GC',
     stealthIcon: 'GC',
     stealthSub: 'gc_worker · 120Hz',
     stealthLegend: {
-      short: 'MINOR_GC — 短脉冲回收周期',
-      long: 'FULL_GC_LOCK — 2.5s 堆锁定周期',
+      short: 'MINOR_GC — 0.4s 高频脉冲回收',
+      long: 'FULL_GC_LOCK — 3~5s 深度堆锁定',
       rest: 'HEAP_IDLE — 空闲基线窗口',
     },
     postureVariant: {
       seated: {
         name: '隐形提肛',
         stealthStars: '隐蔽 ★★★★★',
-        tag: '坐姿盆底激活',
-        desc: '快收 + 2.5s 提拉，坐姿零破绽',
+        tag: '快慢肌分段激活',
+        desc: '3s 热身 → 0.4s 高频快收 → 5s 慢肌提拉',
         legend: {
-          short: '短块：快收 — 坐姿收紧盆底肌后立刻放松',
-          long: '长条：收紧提拉 — 持续 2.5s 向上提拉，保持均匀呼吸',
-          rest: '空白区：放松 — 骨盆回中立位，彻底放松',
+          short: '短块：快收脉冲 (0.4s) — 连续 6 拍高频快收快放',
+          long: '长条：慢肌提拉 (3~5s) — 持续向上提拉，保持均匀呼吸',
+          rest: '空白区：彻底放松 — 组间骨盆回中立位恢复',
         },
         cues: {
           short: {
@@ -130,36 +131,70 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       { sec: 112, pct: 99, short: '王者', name: '盆底王者' },
     ],
     buildChart(dur, variant) {
+      // Phased Kegel physiology:
+      // Phase 1 (0–24s): Warmup slow activation (3s holds + 3s rest)
+      // Phase 2 (24–64s): Fast-twitch burst sets (6x snappy 0.4s pulses every 0.9s + 2.4s rest)
+      // Phase 3 (64s+): Slow-twitch endurance (5s deep lifts + 3.5s relax, punctuated by 4-pulse flutter)
       const out: ChartNote[] = [];
       let t = 1.8;
+
+      // Phase 1: Warmup holds
+      const p1End = Math.min(24, dur * 0.25);
+      while (t < p1End - 3 && t < dur - 3.5) {
+        out.push({
+          start: t,
+          dur: 3.0,
+          type: 'long',
+          label: variant.noteLong ?? '收紧提拉',
+          stealthLabel: 'FULL_GC_LOCK',
+          counted: false,
+        });
+        t += 6.0;
+      }
+
+      // Phase 2: Crisp fast-twitch pulse sets
+      const p2End = Math.min(64, dur * 0.58);
+      while (t < p2End - 2 && t < dur - 2.5) {
+        for (let i = 0; i < 6 && t < dur - 2; i++) {
+          out.push({
+            start: t,
+            dur: 0.4,
+            type: 'short',
+            label: variant.noteShort,
+            stealthLabel: 'MINOR_GC',
+            counted: false,
+          });
+          t += 0.9;
+        }
+        t += 2.4;
+      }
+
+      // Phase 3: Deep 5s endurance lifts + finishing quick bursts
       let cycle = 0;
-      while (t < dur - 2) {
-        if (cycle % 2 === 0) {
+      while (t < dur - 2.5) {
+        if (cycle % 3 !== 2 && t < dur - 5.5) {
+          out.push({
+            start: t,
+            dur: 5.0,
+            type: 'long',
+            label: variant.noteLong ?? '收紧提拉',
+            stealthLabel: 'FULL_GC_LOCK',
+            counted: false,
+          });
+          t += 8.5;
+        } else {
           for (let i = 0; i < 4 && t < dur - 2; i++) {
             out.push({
               start: t,
-              dur: 0.45,
+              dur: 0.4,
               type: 'short',
               label: variant.noteShort,
               stealthLabel: 'MINOR_GC',
               counted: false,
             });
-            t += 1.25;
+            t += 0.9;
           }
-          t += 1.3;
-        } else {
-          for (let i = 0; i < 2 && t < dur - 3.5; i++) {
-            out.push({
-              start: t,
-              dur: 2.5,
-              type: 'long',
-              label: variant.noteLong ?? '收紧提拉',
-              stealthLabel: 'FULL_GC_LOCK',
-              counted: false,
-            });
-            t += 4.2;
-          }
-          t += 1.0;
+          t += 2.6;
         }
         cycle++;
       }
@@ -172,26 +207,28 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
     shortName: '提踵',
     icon: '🦶',
     cmd: '/calf',
-    bpm: 110,
+    bpm: 92,
+    bpmByPosture: { seated: 92, standing: 76 },
+    scrollSpeed: 0.92,
     unitLabel: '提踵',
     stealthTitle: '[SysMon] I/O Pump',
     stealthIcon: 'IO',
-    stealthSub: 'io_flush · 110Hz',
+    stealthSub: 'io_flush · 92Hz',
     stealthLegend: {
-      short: 'IO_BURST — 突发读写冲刷',
-      long: 'DMA_HOLD — 持续通道吞吐',
-      rest: 'BUS_IDLE — 总线低负载窗口',
+      short: 'IO_BURST — 8~10 连发泵血吞吐',
+      long: 'DMA_HOLD — 4~5s 峰值通道锁定',
+      rest: 'BUS_IDLE — 组间总线恢复窗口',
     },
     postureVariant: {
       seated: {
         name: '坐姿提踵',
         stealthStars: '隐蔽 ★★★★☆',
-        tag: '桌下比目鱼肌泵血',
-        desc: '桌下静默踮脚，缓解久坐水肿',
+        tag: '10 连组泵血节奏',
+        desc: '10 次稳定连组踮脚 + 4s 顶峰保持',
         legend: {
-          short: '短块：轻快踮脚 — 前脚掌发力抬起脚跟再轻落',
-          long: '长条：顶峰保持 — 脚跟抬至最高静力保持 2.2s',
-          rest: '空白区：脚跟落地 — 双脚平放地面放松小腿',
+          short: '短块：连组踮脚 (×10) — 1.6s/拍稳定节奏促静脉回流',
+          long: '长条：顶峰保持 (4s) — 组末抬至最高点静力收紧',
+          rest: '空白区：落地抖松 — 组间双脚平放 3s 放松小腿',
         },
         cues: {
           short: {
@@ -219,12 +256,12 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       standing: {
         name: '站姿提踵',
         stealthStars: '隐蔽 ★★★★☆',
-        tag: '自重强化腓肠肌',
-        desc: '扶升降桌自重踮脚，燃脂促循环',
+        tag: '8 连组慢速自重',
+        desc: '8 次控速自重提踵 + 5s 顶峰悬停',
         legend: {
-          short: '短块：直立提踵 — 轻扶桌面，前脚掌发力向上顶起',
-          long: '长条：最高点悬停 — 踮脚最高点稳住 2.4s 感受泵感',
-          rest: '空白区：慢落回地 — 有控制地放回脚跟，不猛砸',
+          short: '短块：控速提踵 (×8) — 2.2s/拍快起慢落强化腓肠肌',
+          long: '长条：最高点悬停 (5s) — 组末踮脚顶峰稳住感受泵感',
+          rest: '空白区：慢落恢复 — 脚跟轻落回地 3.5s 抖松脚踝',
         },
         cues: {
           short: {
@@ -258,39 +295,44 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       { sec: 112, pct: 99, short: '泵王', name: '小腿泵血王' },
     ],
     buildChart(dur, variant, postureId) {
+      // Calf raises = continuous rhythmic rep sets + end-of-set isometric peak burn hold
+      // Seated (lighter): 10 steady reps (0.85s lift / 1.6s cadence) + 4s peak hold
+      // Standing (bodyweight): 8 slower controlled reps (1.1s lift / 2.2s cadence) + 5s isometric hold
       const out: ChartNote[] = [];
       let t = 1.8;
-      let cycle = 0;
-      const holdDur = postureId === 'standing' ? 2.4 : 2.2;
-      while (t < dur - 2) {
-        if (cycle % 2 === 0) {
-          for (let i = 0; i < 6 && t < dur - 2; i++) {
-            out.push({
-              start: t,
-              dur: 0.6,
-              type: 'short',
-              label: variant.noteShort,
-              stealthLabel: 'IO_BURST',
-              counted: false,
-            });
-            t += 1.25;
-          }
-          t += 1.4;
-        } else {
-          for (let i = 0; i < 2 && t < dur - 3.4; i++) {
-            out.push({
-              start: t,
-              dur: holdDur,
-              type: 'long',
-              label: variant.noteLong ?? '顶峰保持',
-              stealthLabel: 'DMA_HOLD',
-              counted: false,
-            });
-            t += 3.9;
-          }
-          t += 1.1;
+      const isStanding = postureId === 'standing';
+      const repsPerSet = isStanding ? 8 : 10;
+      const repDur = isStanding ? 1.1 : 0.85;
+      const repStep = isStanding ? 2.2 : 1.6;
+      const holdDur = isStanding ? 5.0 : 4.0;
+      const setRest = isStanding ? 3.5 : 3.0;
+
+      while (t < dur - 3) {
+        for (let i = 0; i < repsPerSet && t < dur - 2.5; i++) {
+          out.push({
+            start: t,
+            dur: repDur,
+            type: 'short',
+            label: variant.noteShort,
+            stealthLabel: 'IO_BURST',
+            counted: false,
+          });
+          t += repStep;
         }
-        cycle++;
+        t += 0.8;
+        if (t < dur - holdDur - 0.5) {
+          out.push({
+            start: t,
+            dur: holdDur,
+            type: 'long',
+            label: variant.noteLong ?? '顶峰保持',
+            stealthLabel: 'DMA_HOLD',
+            counted: false,
+          });
+          t += holdDur + setRest;
+        } else {
+          t += setRest;
+        }
       }
       return out;
     },
@@ -301,26 +343,27 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
     shortName: '拉伸',
     icon: '🦵',
     cmd: '/stretch',
-    bpm: 90,
+    bpm: 60,
+    scrollSpeed: 0.42,
     unitLabel: '拉伸',
     stealthTitle: '[SysMon] Page Align',
     stealthIcon: 'PG',
-    stealthSub: 'vm_defrag · 90Hz',
+    stealthSub: 'vm_defrag · 60Hz',
     stealthLegend: {
-      short: 'TLB_SYNC — 页表快速对齐',
-      long: 'VM_DEFRAG — 3.8s 连续内存整理',
-      rest: 'MEM_WAIT — 缓冲等待窗口',
+      short: 'TLB_SYNC — 开场预热页对齐',
+      long: 'VM_DEFRAG — 8~10s 慢速连续整理',
+      rest: 'MEM_WAIT — 3.5s 换边缓冲窗口',
     },
     postureVariant: {
       seated: {
         name: '坐姿腿部拉伸',
         stealthStars: '隐蔽 ★★★☆☆',
-        tag: '桌下舒缓腘绳肌',
-        desc: '交替前伸勾脚 + 踝泵，告别腿僵',
+        tag: '慢速 8~10s 静态拉伸',
+        desc: '60 BPM 舒缓节奏：左右腿交替 8~10s 伸直勾脚',
         legend: {
-          short: '短块：踝泵勾脚 — 脚尖用力回勾再绷直促循环',
-          long: '长条：伸直保持 — 左右腿交替水平伸直勾脚 3.8s',
-          rest: '空白区：屈膝放松 — 收回小腿，自然呼吸',
+          short: '短块：开场踝泵 — 仅开场 4 次轻缓勾脚激活关节',
+          long: '长条：静态拉伸 (8~10s) — 左右腿交替水平伸直勾脚深呼吸',
+          rest: '空白区：缓慢换边 (3.5s) — 收腿放松再换另一侧',
         },
         cues: {
           short: {
@@ -349,12 +392,12 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       standing: {
         name: '站姿腿部拉伸',
         stealthStars: '隐蔽 ★★★☆☆',
-        tag: '站姿拉伸股四头肌',
-        desc: '原地提膝 + 扶桌后勾腿，打开髋腿',
+        tag: '慢速 8~10s 股四拉伸',
+        desc: '60 BPM 慢节奏：左右腿交替 8~10s 后勾静态拉伸',
         legend: {
-          short: '短块：原地提膝 — 轻扶桌面单腿抬膝，激活髋屈肌',
-          long: '长条：后勾腿拉伸 — 左右交替脚跟向臀部后勾保持 3.8s',
-          rest: '空白区：双脚站稳 — 轻放回地面，晃动放松双腿',
+          short: '短块：开场提膝 — 仅开场 4 次轻缓提膝活动髋部',
+          long: '长条：后勾静态拉伸 (8~10s) — 扶桌单侧脚跟向臀后保持',
+          rest: '空白区：缓慢换边 (3.5s) — 双脚站稳放松再切换',
         },
         cues: {
           short: {
@@ -389,39 +432,46 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       { sec: 112, pct: 99, short: '大师', name: '柔韧大宗师' },
     ],
     buildChart(dur, variant) {
+      // Static leg stretching = calm 60 BPM: brief opening joint mobilizer (4 slow pumps),
+      // then alternating long 8s -> 10s static holds per leg with 3.5s unhurried side-switches.
       const out: ChartNote[] = [];
-      let t = 1.8;
-      let step = 0;
-      while (t < dur - 2.5) {
-        for (let i = 0; i < 2 && t < dur - 2.5; i++) {
-          out.push({
-            start: t,
-            dur: 0.75,
-            type: 'short',
-            label: variant.noteShort,
-            stealthLabel: 'TLB_SYNC',
-            counted: false,
-          });
-          t += 1.45;
-        }
-        t += 0.6;
-        if (t < dur - 4.2) {
-          const isLeft = step % 2 === 0;
-          const side = isLeft
-            ? (variant.noteLongLeft ?? '左腿拉伸')
-            : (variant.noteLongRight ?? '右腿拉伸');
-          out.push({
-            start: t,
-            dur: 3.8,
-            type: 'long',
-            label: side,
-            stealthLabel: isLeft ? 'VM_DEFRAG_L' : 'VM_DEFRAG_R',
-            customCue: side,
-            counted: false,
-          });
-          t += 5.4;
-        }
-        step++;
+      let t = 2.0;
+
+      // Opening mobilizer (only once at the beginning)
+      for (let i = 0; i < 4 && t < Math.min(14, dur - 12); i++) {
+        out.push({
+          start: t,
+          dur: 1.2,
+          type: 'short',
+          label: variant.noteShort,
+          stealthLabel: 'TLB_SYNC',
+          counted: false,
+        });
+        t += 2.4;
+      }
+      t += 1.4;
+
+      // Alternating static holds (8s first round, 10s deeper rounds)
+      let sideIdx = 0;
+      while (t < dur - 7) {
+        const isLeft = sideIdx % 2 === 0;
+        const holdDur = sideIdx < 2 ? 8.0 : 10.0;
+        const actualDur = Math.min(holdDur, dur - t - 1.5);
+        if (actualDur < 6.0) break;
+        const side = isLeft
+          ? (variant.noteLongLeft ?? '左腿拉伸')
+          : (variant.noteLongRight ?? '右腿拉伸');
+        out.push({
+          start: t,
+          dur: actualDur,
+          type: 'long',
+          label: side,
+          stealthLabel: isLeft ? 'VM_DEFRAG_L' : 'VM_DEFRAG_R',
+          customCue: side,
+          counted: false,
+        });
+        t += actualDur + 3.5;
+        sideIdx++;
       }
       return out;
     },
@@ -432,26 +482,27 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
     shortName: '肩颈',
     icon: '🧘',
     cmd: '/neck',
-    bpm: 96,
+    bpm: 56,
+    scrollSpeed: 0.52,
     unitLabel: '肩颈放松',
     stealthTitle: '[SysMon] CPU Yield',
     stealthIcon: 'CY',
-    stealthSub: 'sched_idle · 96Hz',
+    stealthSub: 'sched_idle · 56Hz',
     stealthLegend: {
-      short: 'IRQ_PULSE — 中断短释放',
-      long: 'CORE_COOL — 3.2s 降频散热窗口',
-      rest: 'SCHED_IDLE — 调度器空闲',
+      short: 'IRQ_PULSE — 2.5s 慢吸气释压',
+      long: 'CORE_COOL — 6.0s 深度散热保持',
+      rest: 'SCHED_IDLE — 4.0s 长呼气松弛',
     },
     postureVariant: {
       seated: {
         name: '坐姿肩颈放松',
         stealthStars: '隐蔽 ★★★☆☆',
-        tag: '拯救码农斜方肌',
-        desc: '耸肩释压 + 沉肩收下巴，缓解僵硬',
+        tag: '56 BPM 呼吸舒压节律',
+        desc: '2.5s 慢吸耸肩 + 6s 沉肩收下巴 + 4s 深呼气',
         legend: {
-          short: '短块：耸肩吸气 — 双肩向上轻耸后顺势沉落',
-          long: '长条：沉肩后展 — 挺胸收下巴、肩胛后夹保持 3.2s',
-          rest: '空白区：自然下垂 — 呼气松肩，颈部回中立位',
+          short: '短块：慢吸耸肩 (2.5s) — 随吸气轻耸双肩再干脆松落',
+          long: '长条：沉肩收下巴 (6s) — 挺胸夹肩胛保持 6s 矫正圆肩',
+          rest: '空白区：深长呼气 (3.5~4.5s) — 双肩彻底下沉融化僵硬',
         },
         cues: {
           short: {
@@ -479,12 +530,12 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       standing: {
         name: '站姿扩胸展肩',
         stealthStars: '隐蔽 ★★★☆☆',
-        tag: '站姿打开胸腔圆肩',
-        desc: '耸肩释压 + 后展扩胸，彻底舒展脊柱',
+        tag: '56 BPM 深呼吸展胸',
+        desc: '2.5s 慢吸耸肩 + 6s 双臂后展扩胸 + 4s 深呼气',
         legend: {
-          short: '短块：站姿耸肩 — 站直吸气双肩上提，瞬间松落',
-          long: '长条：扩胸后展 — 双臂后展打开胸腔、收下巴 3.2s',
-          rest: '空白区：垂臂呼气 — 双臂自然下垂，感受肩背温热',
+          short: '短块：慢吸耸肩 (2.5s) — 站直随吸气轻耸，呼气瞬间松落',
+          long: '长条：扩胸后展 (6s) — 双臂后展打开胸腔、微收下巴保持',
+          rest: '空白区：垂臂深呼 (3.5~4.5s) — 感受肩背温热与脊柱延展',
         },
         cues: {
           short: {
@@ -518,36 +569,38 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
       { sec: 112, pct: 99, short: '天鹅', name: '天鹅颈王者' },
     ],
     buildChart(dur, variant) {
+      // Mindful breathing pace (56 BPM):
+      // 3x slow inhale-shrugs (2.5s inhale lift + 3.5s exhale drop) ->
+      // 2x deep 6.0s posture holds (chin tuck / chest open) with 4.5s long exhale recovery.
       const out: ChartNote[] = [];
-      let t = 1.8;
+      let t = 2.0;
       let cycle = 0;
-      while (t < dur - 2.5) {
+      while (t < dur - 4) {
         if (cycle % 2 === 0) {
-          for (let i = 0; i < 3 && t < dur - 2.5; i++) {
+          for (let i = 0; i < 3 && t < dur - 4; i++) {
             out.push({
               start: t,
-              dur: 0.8,
+              dur: 2.5,
               type: 'short',
               label: variant.noteShort,
               stealthLabel: 'IRQ_PULSE',
               counted: false,
             });
-            t += 1.65;
+            t += 6.0;
           }
-          t += 1.1;
+          t += 1.0;
         } else {
-          for (let i = 0; i < 2 && t < dur - 3.8; i++) {
+          for (let i = 0; i < 2 && t < dur - 6.5; i++) {
             out.push({
               start: t,
-              dur: 3.2,
+              dur: 6.0,
               type: 'long',
               label: variant.noteLong ?? '沉肩收下巴',
               stealthLabel: 'CORE_COOL',
               counted: false,
             });
-            t += 4.8;
+            t += 10.5;
           }
-          t += 1.0;
         }
         cycle++;
       }
@@ -555,6 +608,11 @@ export const MODES: Record<ExerciseModeId, ExerciseModeDef> = {
     },
   },
 };
+
+export function getEffectiveBpm(modeId: ExerciseModeId, postureId: PostureId): number {
+  const mode = MODES[modeId];
+  return mode.bpmByPosture?.[postureId] ?? mode.bpm;
+}
 
 export function isExerciseModeId(value: unknown): value is ExerciseModeId {
   return typeof value === 'string' && value in MODES;

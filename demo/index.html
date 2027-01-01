@@ -491,7 +491,7 @@
   .note.long { background: linear-gradient(180deg, var(--tf-accent-dim) 0%, var(--tf-accent-dim-strong) 100%); border: 1.5px solid var(--tf-accent); color: var(--tf-text); }
 
   .cue-strip { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; box-shadow: var(--tf-card-shadow); }
-  .cue-visual { width: 118px; height: 70px; background: var(--tf-surface-inset); border: 1px solid var(--tf-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cue-visual { width: 148px; height: 72px; background: var(--tf-surface-inset); border: 1px solid var(--tf-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .svg-anim { transition: all 0.16s ease; }
   .cue-action { font-size: 15.5px; font-weight: 750; color: var(--tf-muted); font-family: var(--mono); }
   .cue-action.active { color: var(--tf-accent); }
@@ -692,47 +692,82 @@
 
             <div class="cue-strip">
               <div class="cue-visual">
-                <svg id="svgSeated" viewBox="0 0 180 116" width="112" height="66">
-                  <line x1="12" y1="106" x2="168" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
-                  <line x1="16" y1="62" x2="66" y2="62" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="28" y1="62" x2="28" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
-                  <polyline points="40,60 58,60 52,46" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
-                  <line x1="120" y1="44" x2="120" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
-                  <line x1="86" y1="78" x2="120" y2="78" stroke="var(--tf-border)" stroke-width="2.4"/>
-                  <circle id="sitHlKegel" class="svg-anim" cx="98" cy="74" r="15" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
-                  <ellipse id="sitHlCalf" class="svg-anim" cx="72" cy="94" rx="13" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <ellipse id="sitHlStretch" class="svg-anim" cx="56" cy="74" rx="22" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <ellipse id="sitHlNeck" class="svg-anim" cx="98" cy="40" rx="16" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <circle id="sitHead" class="svg-anim" cx="98" cy="24" r="9" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
-                  <line x1="98" y1="33" x2="98" y2="74" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
-                  <polyline id="sitArms" class="svg-anim" points="98,46 80,56 64,56" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline id="sitLeg" class="svg-anim" points="98,74 74,74 74,104 64,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path id="sitArrow" class="svg-anim" d="M94,76 L98,69 L102,76" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                <svg id="svgSeated" viewBox="0 0 246 116" width="144" height="68">
+                  <line x1="10" y1="106" x2="144" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="158" y1="106" x2="238" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="151" y1="10" x2="151" y2="106" stroke="var(--tf-border)" stroke-dasharray="2,3"/>
+                  <!-- Side Seated -->
+                  <line x1="14" y1="62" x2="64" y2="62" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="26" y1="62" x2="26" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <polyline points="38,60 56,60 50,46" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
+                  <line x1="118" y1="44" x2="118" y2="106" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <line x1="84" y1="78" x2="118" y2="78" stroke="var(--tf-border)" stroke-width="2.4"/>
+                  <circle id="sitHlKegel" class="svg-anim" cx="96" cy="74" r="15" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
+                  <ellipse id="sitHlCalf" class="svg-anim" cx="70" cy="94" rx="13" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="sitHlStretch" class="svg-anim" cx="54" cy="74" rx="22" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="sitHlNeck" class="svg-anim" cx="96" cy="40" rx="16" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <circle id="sitHead" class="svg-anim" cx="96" cy="24" r="9" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
+                  <line x1="96" y1="33" x2="96" y2="74" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline id="sitArms" class="svg-anim" points="96,46 78,56 62,56" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="sitLeg" class="svg-anim" points="96,74 72,74 72,104 62,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path id="sitArrow" class="svg-anim" d="M92,76 L96,69 L100,76" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                  <!-- Front Seated -->
+                  <rect x="180" y="42" width="40" height="30" rx="4" fill="none" stroke="var(--tf-border)" stroke-width="1.6"/>
+                  <line x1="182" y1="72" x2="182" y2="106" stroke="var(--tf-border)" stroke-width="2"/>
+                  <line x1="218" y1="72" x2="218" y2="106" stroke="var(--tf-border)" stroke-width="2"/>
+                  <circle id="fSitHlKegel" class="svg-anim" cx="200" cy="68" r="13" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="1.8"/>
+                  <g id="fSitHlCalf" style="display:none;"><ellipse cx="188" cy="95" rx="7" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.4"/><ellipse cx="212" cy="95" rx="7" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.4"/></g>
+                  <ellipse id="fSitHlStretch" class="svg-anim" cx="200" cy="88" rx="16" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.5" style="display:none;"/>
+                  <ellipse id="fSitHlNeck" class="svg-anim" cx="200" cy="39" rx="22" ry="9" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.5" style="display:none;"/>
+                  <circle id="fSitHead" class="svg-anim" cx="200" cy="24" r="8" fill="none" stroke="var(--tf-text)" stroke-width="2.3"/>
+                  <line id="fSitTorso" class="svg-anim" x1="200" y1="32" x2="200" y2="68" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round"/>
+                  <line id="fSitSh" class="svg-anim" x1="184" y1="39" x2="216" y2="39" stroke="var(--tf-text)" stroke-width="2.4" stroke-linecap="round"/>
+                  <polyline id="fSitArmL" class="svg-anim" points="184,39 178,55 182,66" fill="none" stroke="var(--tf-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="fSitArmR" class="svg-anim" points="216,39 222,55 218,66" fill="none" stroke="var(--tf-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="189" y1="68" x2="211" y2="68" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round"/>
+                  <polyline id="fSitLegL" class="svg-anim" points="189,68 188,87 188,104 184,104" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="fSitLegR" class="svg-anim" points="211,68 212,87 212,104 216,104" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
 
-                <svg id="svgStanding" viewBox="0 0 180 116" width="112" height="66" style="display:none;">
-                  <line x1="12" y1="106" x2="168" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
-                  <line x1="16" y1="54" x2="68" y2="54" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
-                  <line x1="28" y1="54" x2="28" y2="106" stroke="var(--tf-border)" stroke-width="2.8"/>
-                  <line x1="20" y1="105" x2="40" y2="105" stroke="var(--tf-border)" stroke-width="2.8" stroke-linecap="round"/>
-                  <polyline points="40,52 58,52 52,38" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
-                  <circle id="stHlKegel" class="svg-anim" cx="104" cy="62" r="14" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
-                  <ellipse id="stHlCalf" class="svg-anim" cx="102" cy="92" rx="16" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <ellipse id="stHlStretch" class="svg-anim" cx="118" cy="76" rx="20" ry="12" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <ellipse id="stHlNeck" class="svg-anim" cx="106" cy="36" rx="18" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
-                  <circle id="stHead" class="svg-anim" cx="104" cy="18" r="8" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
-                  <line id="stTorso" class="svg-anim" x1="104" y1="26" x2="104" y2="63" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
-                  <polyline id="stArmFront" class="svg-anim" points="104,37 86,51 66,51" fill="none" stroke="var(--tf-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline id="stArmBack" class="svg-anim" points="104,37 110,50 108,60" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-                  <polyline id="stLegBack" class="svg-anim" points="104,63 108,84 108,104 101,104" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline id="stLegFront" class="svg-anim" points="104,63 98,84 98,104 89,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path id="stArrow" class="svg-anim" d="M100,64 L104,57 L108,64" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                <svg id="svgStanding" viewBox="0 0 246 116" width="144" height="68" style="display:none;">
+                  <line x1="10" y1="106" x2="144" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="158" y1="106" x2="238" y2="106" stroke="var(--tf-border)" stroke-width="1.5"/>
+                  <line x1="151" y1="10" x2="151" y2="106" stroke="var(--tf-border)" stroke-dasharray="2,3"/>
+                  <!-- Side Standing -->
+                  <line x1="14" y1="54" x2="64" y2="54" stroke="var(--tf-border-strong)" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="26" y1="54" x2="26" y2="106" stroke="var(--tf-border)" stroke-width="2.8"/>
+                  <line x1="18" y1="105" x2="38" y2="105" stroke="var(--tf-border)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline points="38,52 56,52 50,38" fill="none" stroke="var(--tf-muted)" stroke-width="2.4" stroke-linejoin="round"/>
+                  <circle id="stHlKegel" class="svg-anim" cx="100" cy="62" r="14" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="2"/>
+                  <ellipse id="stHlCalf" class="svg-anim" cx="98" cy="92" rx="16" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="stHlStretch" class="svg-anim" cx="114" cy="76" rx="20" ry="12" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <ellipse id="stHlNeck" class="svg-anim" cx="102" cy="36" rx="18" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.6" style="display:none;"/>
+                  <circle id="stHead" class="svg-anim" cx="100" cy="18" r="8" fill="none" stroke="var(--tf-text)" stroke-width="2.5"/>
+                  <line id="stTorso" class="svg-anim" x1="100" y1="26" x2="100" y2="63" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round"/>
+                  <polyline id="stArmFront" class="svg-anim" points="100,37 82,51 62,51" fill="none" stroke="var(--tf-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="stArmBack" class="svg-anim" points="100,37 106,50 104,60" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+                  <polyline id="stLegBack" class="svg-anim" points="100,63 104,84 104,104 97,104" fill="none" stroke="var(--tf-text-dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="stLegFront" class="svg-anim" points="100,63 94,84 94,104 85,104" fill="none" stroke="var(--tf-text)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path id="stArrow" class="svg-anim" d="M96,64 L100,57 L104,64" fill="none" stroke="var(--tf-accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.25"/>
+                  <!-- Front Standing -->
+                  <circle id="fStHlKegel" class="svg-anim" cx="200" cy="62" r="13" fill="var(--tf-accent-dim)" stroke="var(--tf-accent)" stroke-width="1.8"/>
+                  <g id="fStHlCalf" style="display:none;"><ellipse cx="189" cy="92" rx="7" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.4"/><ellipse cx="211" cy="92" rx="7" ry="11" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.4"/></g>
+                  <ellipse id="fStHlStretch" class="svg-anim" cx="186" cy="74" rx="11" ry="13" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.5" style="display:none;"/>
+                  <ellipse id="fStHlNeck" class="svg-anim" cx="200" cy="35" rx="22" ry="10" fill="var(--tf-accent-dim-strong)" stroke="var(--tf-accent)" stroke-width="1.5" style="display:none;"/>
+                  <circle id="fStHead" class="svg-anim" cx="200" cy="18" r="7.5" fill="none" stroke="var(--tf-text)" stroke-width="2.3"/>
+                  <line id="fStTorso" class="svg-anim" x1="200" y1="25.5" x2="200" y2="62" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round"/>
+                  <line id="fStSh" class="svg-anim" x1="184" y1="35" x2="216" y2="35" stroke="var(--tf-text)" stroke-width="2.4" stroke-linecap="round"/>
+                  <polyline id="fStArmL" class="svg-anim" points="184,35 178,52 179,66" fill="none" stroke="var(--tf-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="fStArmR" class="svg-anim" points="216,35 222,52 221,66" fill="none" stroke="var(--tf-text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line id="fStHip" class="svg-anim" x1="190" y1="62" x2="210" y2="62" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round"/>
+                  <polyline id="fStLegL" class="svg-anim" points="190,62 189,83 189,104 185,104" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline id="fStLegR" class="svg-anim" points="210,62 211,83 211,104 215,104" fill="none" stroke="var(--tf-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
 
-                <svg id="svgTelemetry" viewBox="0 0 110 64" width="108" height="60" style="display:none;">
-                  <line x1="4" y1="20" x2="106" y2="20" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
-                  <line x1="4" y1="42" x2="106" y2="42" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
-                  <polyline id="telemetryLine" fill="none" stroke="var(--tf-accent)" stroke-width="2" points="4,52 106,52"/>
+                <svg id="svgTelemetry" viewBox="0 0 144 64" width="140" height="60" style="display:none;">
+                  <line x1="4" y1="20" x2="140" y2="20" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
+                  <line x1="4" y1="42" x2="140" y2="42" stroke="var(--tf-border)" stroke-dasharray="2,2"/>
+                  <polyline id="telemetryLine" fill="none" stroke="var(--tf-accent)" stroke-width="2" points="4,52 140,52"/>
                 </svg>
               </div>
               <div style="flex:1;min-width:0;">
@@ -782,82 +817,98 @@
 
   const MODES = {
     kegel: {
-      id: 'kegel', icon: '🎵', bpm: 120, stealthTitle: '[SysMon] Heap & GC', stealthIcon: 'GC',
-      zh: { short: '提肛', unit: '提肛', seated: { name: '隐形提肛', tag: '坐姿盆底激活', desc: '快收 + 2.5s 提拉，零破绽', nS: '快收', nL: '收紧提拉', cS: ['快收!', '快速收缩盆底肌，随即放松'], cL: ['收紧提拉', '持续向上提拉，呼吸均匀'], cR: ['放松', '完全放松盆底肌，准备下一拍'] },
-            standing: { name: '站姿提肛', tag: '站姿核心提拉', desc: '微收腹提臀，改善骨盆前倾', nS: '快收', nL: '核心提拉', cS: ['站姿快收!', '微收小腹与盆底，膝盖不锁死'], cL: ['核心提拉', '尾骨微卷向上提拉'], cR: ['站立放松', '重心均匀落在双脚'] },
+      id: 'kegel', icon: '🎵', bpm: 120, scrollSpeed: 1.12, stealthTitle: '[SysMon] Heap & GC', stealthIcon: 'GC',
+      zh: { short: '提肛', unit: '提肛', seated: { name: '隐形提肛', tag: '快慢肌分段激活', desc: '3s 热身 → 0.4s 快收 → 5s 提拉', nS: '快收', nL: '收紧提拉', cS: ['快收!', '快速收缩盆底肌，随即放松'], cL: ['收紧提拉', '持续向上提拉，呼吸均匀'], cR: ['放松', '完全放松盆底肌，准备下一拍'] },
+            standing: { name: '站姿提肛', tag: '站姿核心提拉', desc: '微收腹提臀，3s/0.4s/5s 分段练', nS: '快收', nL: '核心提拉', cS: ['站姿快收!', '微收小腹与盆底，膝盖不锁死'], cL: ['核心提拉', '尾骨微卷向上提拉'], cR: ['站立放松', '重心均匀落在双脚'] },
             ranks: [[24,45,'青铜','摸鱼青铜'],[48,72,'白银','工位白银'],[72,86,'黄金','隐形黄金'],[96,95,'钻石','核心钻石'],[112,99,'王者','盆底王者']] },
-      en: { short: 'Kegel', unit: 'Kegel', seated: { name: 'Stealth Kegel', tag: 'Seated Core', desc: 'Quick pulses + 2.5s lifts', nS: 'Pulse', nL: 'Hold & Lift', cS: ['Quick Pulse!', 'Contract briskly & release'], cL: ['Hold & Lift', 'Sustain upward lift smoothly'], cR: ['Relax', 'Release tension before next beat'] },
-            standing: { name: 'Standing Kegel', tag: 'Standing Core', desc: 'Subtle brace at standing desk', nS: 'Pulse', nL: 'Core Lift', cS: ['Stand Pulse!', 'Brace lower core, soft knees'], cL: ['Core Lift', 'Gentle tailbone tuck & lift'], cR: ['Stand Easy', 'Even weight on both feet'] },
+      en: { short: 'Kegel', unit: 'Kegel', seated: { name: 'Stealth Kegel', tag: 'Phased Core', desc: '3s warmup → 0.4s pulses → 5s lifts', nS: 'Pulse', nL: 'Hold & Lift', cS: ['Quick Pulse!', 'Contract briskly & release'], cL: ['Hold & Lift', 'Sustain upward lift smoothly'], cR: ['Relax', 'Release tension before next beat'] },
+            standing: { name: 'Standing Kegel', tag: 'Standing Core', desc: 'Phased standing core & pelvic lifts', nS: 'Pulse', nL: 'Core Lift', cS: ['Stand Pulse!', 'Brace lower core, soft knees'], cL: ['Core Lift', 'Gentle tailbone tuck & lift'], cR: ['Stand Easy', 'Even weight on both feet'] },
             ranks: [[24,45,'Bronze','Desk Bronze'],[48,72,'Silver','Office Silver'],[72,86,'Gold','Stealth Gold'],[96,95,'Diamond','Core Diamond'],[112,99,'Legend','Pelvic Legend']] },
       sNote: ['MINOR_GC', 'FULL_GC_LOCK'],
       build(dur, v) {
-        const out = []; let t = 1.4, c = 0;
-        while (t < dur - 2) {
-          if (c % 2 === 0) { for (let i = 0; i < 4 && t < dur - 2; i++) { out.push({ start: t, dur: 0.45, type: 'short', label: v.nS, sLabel: 'MINOR_GC', counted: false }); t += 1.2; } t += 1.1; }
-          else { for (let i = 0; i < 2 && t < dur - 3.5; i++) { out.push({ start: t, dur: 2.5, type: 'long', label: v.nL, sLabel: 'FULL_GC_LOCK', counted: false }); t += 4.0; } t += 0.9; }
+        const out = []; let t = 1.6;
+        const p1End = Math.min(24, dur * 0.25);
+        while (t < p1End - 3 && t < dur - 3.5) { out.push({ start: t, dur: 3.0, type: 'long', label: v.nL, sLabel: 'FULL_GC_LOCK', counted: false }); t += 6.0; }
+        const p2End = Math.min(64, dur * 0.58);
+        while (t < p2End - 2 && t < dur - 2.5) {
+          for (let i = 0; i < 6 && t < dur - 2; i++) { out.push({ start: t, dur: 0.4, type: 'short', label: v.nS, sLabel: 'MINOR_GC', counted: false }); t += 0.9; }
+          t += 2.4;
+        }
+        let c = 0;
+        while (t < dur - 2.5) {
+          if (c % 3 !== 2 && t < dur - 5.5) { out.push({ start: t, dur: 5.0, type: 'long', label: v.nL, sLabel: 'FULL_GC_LOCK', counted: false }); t += 8.5; }
+          else { for (let i = 0; i < 4 && t < dur - 2; i++) { out.push({ start: t, dur: 0.4, type: 'short', label: v.nS, sLabel: 'MINOR_GC', counted: false }); t += 0.9; } t += 2.6; }
           c++;
         }
         return out;
       }
     },
     calf: {
-      id: 'calf', icon: '🦶', bpm: 110, stealthTitle: '[SysMon] I/O Pump', stealthIcon: 'IO',
-      zh: { short: '提踵', unit: '提踵', seated: { name: '坐姿提踵', tag: '比目鱼肌泵血', desc: '桌下静默踮脚防久坐水肿', nS: '踮脚抬跟', nL: '顶峰保持', cS: ['踮脚快抬!', '脚跟离地发力再轻落'], cL: ['顶峰保持', '脚跟抬至最高感受小腿收紧'], cR: ['脚跟回落', '双脚平放放松小腿'] },
-            standing: { name: '站姿提踵', tag: '自重强化腓肠肌', desc: '扶升降桌自重踮脚促循环', nS: '直立提踵', nL: '悬停保持', cS: ['直立提踵!', '轻扶升降桌，垂直向上顶起'], cL: ['最高点悬停', '稳住脚踝，感受小腿泵感'], cR: ['控制慢落', '有控制地放回脚跟'] },
+      id: 'calf', icon: '🦶', bpm: 92, bpmByPosture: { seated: 92, standing: 76 }, scrollSpeed: 0.92, stealthTitle: '[SysMon] I/O Pump', stealthIcon: 'IO',
+      zh: { short: '提踵', unit: '提踵', seated: { name: '坐姿提踵', tag: '10 连组泵血节奏', desc: '10 次稳定连组踮脚 + 4s 顶峰保持', nS: '踮脚抬跟', nL: '顶峰保持', cS: ['踮脚快抬!', '1.6s/拍稳定节奏促静脉回流'], cL: ['顶峰保持', '脚跟抬至最高感受小腿收紧'], cR: ['脚跟回落', '双脚平放放松小腿'] },
+            standing: { name: '站姿提踵', tag: '8 连组慢速自重', desc: '8 次控速自重提踵 + 5s 顶峰悬停', nS: '直立提踵', nL: '悬停保持', cS: ['直立提踵!', '2.2s/拍快起慢落强化腓肠肌'], cL: ['最高点悬停', '稳住脚踝，感受小腿泵感'], cR: ['控制慢落', '有控制地放回脚跟'] },
             ranks: [[24,45,'新手','抖腿新手'],[48,72,'泵血','桌下泵血手'],[72,86,'稳健','比目鱼达人'],[96,95,'燃脂','下肢发动机'],[112,99,'泵王','小腿泵血王']] },
-      en: { short: 'Calf', unit: 'Calf Raise', seated: { name: 'Seated Calf', tag: 'Soleus Pump', desc: 'Under-desk heel lifts', nS: 'Heel Lift', nL: 'Peak Hold', cS: ['Heel Lift!', 'Lift heels briskly then lower'], cL: ['Peak Hold', 'Hold highest tiptoe steadily'], cR: ['Heels Down', 'Rest feet flat on floor'] },
-            standing: { name: 'Standing Calf', tag: 'Bodyweight Calf', desc: 'Standing desk tiptoe raises', nS: 'Stand Raise', nL: 'Top Pause', cS: ['Stand Raise!', 'Push straight up onto tiptoes'], cL: ['Top Pause', 'Hold peak height smoothly'], cR: ['Slow Lower', 'Lower heels softly'] },
+      en: { short: 'Calf', unit: 'Calf Raise', seated: { name: 'Seated Calf', tag: '10-Rep Pump Sets', desc: '10-rep steady lifts + 4s peak hold', nS: 'Heel Lift', nL: 'Peak Hold', cS: ['Heel Lift!', 'Steady rhythmic venous pump'], cL: ['Peak Hold', 'Hold highest tiptoe steadily'], cR: ['Heels Down', 'Rest feet flat on floor'] },
+            standing: { name: 'Standing Calf', tag: '8-Rep Controlled', desc: '8 controlled raises + 5s top pause', nS: 'Stand Raise', nL: 'Top Pause', cS: ['Stand Raise!', 'Slow controlled bodyweight lift'], cL: ['Top Pause', 'Hold peak height smoothly'], cR: ['Slow Lower', 'Lower heels softly'] },
             ranks: [[24,45,'Rookie','Calf Rookie'],[48,72,'Pumper','Desk Pumper'],[72,86,'Soleus','Soleus Pro'],[96,95,'Engine','Leg Engine'],[112,99,'King','Calf King']] },
       sNote: ['IO_BURST', 'DMA_HOLD'],
-      build(dur, v) {
-        const out = []; let t = 1.2, c = 0;
-        while (t < dur - 2) {
-          if (c % 2 === 0) { for (let i = 0; i < 6 && t < dur - 2; i++) { out.push({ start: t, dur: 0.55, type: 'short', label: v.nS, sLabel: 'IO_BURST', counted: false }); t += 1.15; } t += 1.2; }
-          else { for (let i = 0; i < 2 && t < dur - 3.2; i++) { out.push({ start: t, dur: 2.3, type: 'long', label: v.nL, sLabel: 'DMA_HOLD', counted: false }); t += 3.8; } t += 1.0; }
-          c++;
+      build(dur, v, pId) {
+        const out = []; let t = 1.6;
+        const isSt = pId === 'standing';
+        const reps = isSt ? 8 : 10, rDur = isSt ? 1.1 : 0.85, rStep = isSt ? 2.2 : 1.6, hDur = isSt ? 5.0 : 4.0, rest = isSt ? 3.5 : 3.0;
+        while (t < dur - 3) {
+          for (let i = 0; i < reps && t < dur - 2.5; i++) { out.push({ start: t, dur: rDur, type: 'short', label: v.nS, sLabel: 'IO_BURST', counted: false }); t += rStep; }
+          t += 0.8;
+          if (t < dur - hDur - 0.5) { out.push({ start: t, dur: hDur, type: 'long', label: v.nL, sLabel: 'DMA_HOLD', counted: false }); t += hDur + rest; }
+          else t += rest;
         }
         return out;
       }
     },
     stretch: {
-      id: 'stretch', icon: '🦵', bpm: 90, stealthTitle: '[SysMon] Page Align', stealthIcon: 'PG',
-      zh: { short: '拉伸', unit: '拉伸', seated: { name: '坐姿腿部拉伸', tag: '舒缓腘绳肌', desc: '交替前伸勾脚 + 踝泵', nS: '踝泵勾脚', nL: '左腿伸直勾脚', cS: ['踝泵勾脚!', '脚尖用力回勾活动踝关节'], cL: ['伸直保持', '膝盖伸直、脚尖回勾'], cR: ['屈膝放松', '缓慢放下腿部放松'] },
-            standing: { name: '站姿腿部拉伸', tag: '拉伸股四头肌', desc: '原地提膝 + 扶桌后勾腿', nS: '原地提膝', nL: '左腿后勾拉伸', cS: ['原地提膝!', '躯干直立，单侧大腿轻抬'], cL: ['后勾腿拉伸', '扶稳桌面，脚跟向臀后收紧'], cR: ['站立放松', '缓慢放回支撑脚'] },
+      id: 'stretch', icon: '🦵', bpm: 60, scrollSpeed: 0.42, stealthTitle: '[SysMon] Page Align', stealthIcon: 'PG',
+      zh: { short: '拉伸', unit: '拉伸', seated: { name: '坐姿腿部拉伸', tag: '慢速 8~10s 拉伸', desc: '60 BPM 舒缓节奏：左右腿 8~10s 保持', nS: '踝泵勾脚', nL: '左腿伸直勾脚', nR: '右腿伸直勾脚', cS: ['踝泵勾脚!', '开场轻缓勾脚活动踝关节'], cL: ['伸直静态保持', '膝盖伸直、脚尖回勾深呼吸'], cR: ['缓慢换边', '放下腿部放松准备另一侧'] },
+            standing: { name: '站姿腿部拉伸', tag: '慢速 8~10s 拉伸', desc: '60 BPM 慢节奏：左右腿 8~10s 后勾', nS: '原地提膝', nL: '左腿后勾拉伸', nR: '右腿后勾拉伸', cS: ['原地提膝!', '开场轻抬激活髋部'], cL: ['后勾静态拉伸', '扶稳桌面，脚跟向臀后保持'], cR: ['缓慢换边', '双脚站稳放松准备切换'] },
             ranks: [[24,45,'解冻','解冻码农'],[48,72,'舒展','工位舒展师'],[72,86,'柔韧','筋膜松解者'],[96,95,'轻盈','无痛久坐侠'],[112,99,'大师','柔韧大宗师']] },
-      en: { short: 'Stretch', unit: 'Stretch', seated: { name: 'Seated Stretch', tag: 'Hamstring', desc: 'Ankle pumps + leg extend', nS: 'Ankle Pump', nL: 'Left Leg Extend', cS: ['Ankle Pump!', 'Flex toes back firmly'], cL: ['Extend & Flex', 'Straighten knee & flex toes'], cR: ['Relax Legs', 'Lower foot smoothly'] },
-            standing: { name: 'Standing Stretch', tag: 'Quad & Hip', desc: 'Knee raises + quad curls', nS: 'Knee Raise', nL: 'Left Quad Curl', cS: ['Knee Raise!', 'Lift one knee to open hips'], cL: ['Quad Curl', 'Curl heel back toward glute'], cR: ['Stand Easy', 'Plant feet softly'] },
+      en: { short: 'Stretch', unit: 'Stretch', seated: { name: 'Seated Stretch', tag: 'Calm 8-10s Holds', desc: '60 BPM slow alternating leg holds', nS: 'Ankle Pump', nL: 'Left Leg Extend', nR: 'Right Leg Extend', cS: ['Ankle Pump!', 'Gentle opening ankle warmup'], cL: ['Static Stretch', 'Straighten knee & flex toes'], cR: ['Switch Sides', 'Lower leg calmly & breathe'] },
+            standing: { name: 'Standing Stretch', tag: 'Calm 8-10s Holds', desc: '60 BPM alternating quad stretches', nS: 'Knee Raise', nL: 'Left Quad Curl', nR: 'Right Quad Curl', cS: ['Knee Raise!', 'Gentle opening hip mobilizer'], cL: ['Quad Stretch', 'Curl heel back toward glute'], cR: ['Switch Sides', 'Plant feet softly to switch'] },
             ranks: [[24,45,'Thaw','Thawed Coder'],[48,72,'Limber','Desk Stretcher'],[72,86,'Flex','Fascia Unlocker'],[96,95,'Fluid','Pain-Free Dev'],[112,99,'Master','Flex Master']] },
       sNote: ['TLB_SYNC', 'VM_DEFRAG'],
       build(dur, v) {
-        const out = []; let t = 1.4, s = 0;
-        while (t < dur - 2.5) {
-          for (let i = 0; i < 2 && t < dur - 2.5; i++) { out.push({ start: t, dur: 0.7, type: 'short', label: v.nS, sLabel: 'TLB_SYNC', counted: false }); t += 1.4; }
-          if (t < dur - 4) { out.push({ start: t + 0.4, dur: 3.6, type: 'long', label: v.nL, sLabel: s % 2 === 0 ? 'VM_DEFRAG_L' : 'VM_DEFRAG_R', counted: false }); t += 5.2; }
-          s++;
+        const out = []; let t = 1.8;
+        for (let i = 0; i < 4 && t < Math.min(14, dur - 12); i++) { out.push({ start: t, dur: 1.2, type: 'short', label: v.nS, sLabel: 'TLB_SYNC', counted: false }); t += 2.4; }
+        t += 1.4;
+        let s = 0;
+        while (t < dur - 7) {
+          const isL = s % 2 === 0, hDur = Math.min(s < 2 ? 8.0 : 10.0, dur - t - 1.5);
+          if (hDur < 6) break;
+          out.push({ start: t, dur: hDur, type: 'long', label: isL ? v.nL : v.nR, sLabel: isL ? 'VM_DEFRAG_L' : 'VM_DEFRAG_R', counted: false });
+          t += hDur + 3.5; s++;
         }
         return out;
       }
     },
     neck: {
-      id: 'neck', icon: '🧘', bpm: 96, stealthTitle: '[SysMon] CPU Yield', stealthIcon: 'CY',
-      zh: { short: '肩颈', unit: '肩颈放松', seated: { name: '坐姿肩颈放松', tag: '斜方肌释压', desc: '耸肩吸气 + 沉肩收下巴', nS: '耸肩吸气', nL: '沉肩收下巴', cS: ['耸肩释压!', '双肩上提吸气再干脆放下'], cL: ['沉肩收下巴', '肩胛后夹，头顶向上延展'], cR: ['自然松肩', '呼气让双肩完全沉落'] },
-            standing: { name: '站姿扩胸展肩', tag: '打开胸腔圆肩', desc: '站姿耸肩 + 后展扩胸', nS: '站姿耸肩', nL: '扩胸后展', cS: ['站姿耸肩!', '双肩上提吸气随即彻底松落'], cL: ['扩胸后展', '双臂后展夹紧肩胛告别圆肩'], cR: ['垂臂放松', '呼气双臂自然下垂'] },
+      id: 'neck', icon: '🧘', bpm: 56, scrollSpeed: 0.52, stealthTitle: '[SysMon] CPU Yield', stealthIcon: 'CY',
+      zh: { short: '肩颈', unit: '肩颈放松', seated: { name: '坐姿肩颈放松', tag: '56 BPM 呼吸节律', desc: '2.5s 慢吸耸肩 + 6s 沉肩收下巴', nS: '慢吸耸肩', nL: '沉肩收下巴', cS: ['慢吸耸肩!', '随吸气轻耸双肩再干脆放下'], cL: ['沉肩收下巴', '肩胛后夹，深呼吸保持 6 秒'], cR: ['深长呼气', '呼气让双肩彻底沉落融化'] },
+            standing: { name: '站姿扩胸展肩', tag: '56 BPM 深呼吸展胸', desc: '2.5s 慢吸耸肩 + 6s 双臂后展扩胸', nS: '慢吸耸肩', nL: '扩胸后展', cS: ['慢吸耸肩!', '站直吸气轻耸随即彻底松落'], cL: ['扩胸后展', '双臂后展打开胸腔保持 6 秒'], cR: ['垂臂深呼', '呼气双臂自然下垂放松'] },
             ranks: [[24,45,'松绑','肩颈松绑者'],[48,72,'挺拔','工位挺拔侠'],[72,86,'舒压','斜方肌克星'],[96,95,'优雅','颈椎守护神'],[112,99,'天鹅','天鹅颈王者']] },
-      en: { short: 'Neck', unit: 'Neck', seated: { name: 'Seated Neck', tag: 'Traps Relief', desc: 'Shrugs + chin tuck squeeze', nS: 'Shrug', nL: 'Chin Tuck', cS: ['Shrug & Drop!', 'Lift shoulders then release'], cL: ['Chin Tuck', 'Draw chin back & pinch blades'], cR: ['Relax', 'Let shoulders melt down'] },
-            standing: { name: 'Chest Open', tag: 'Spine Opener', desc: 'Shrugs + arms-back chest open', nS: 'Stand Shrug', nL: 'Chest Open', cS: ['Stand Shrug!', 'Lift high then drop clean'], cL: ['Chest Open', 'Draw arms back & open chest'], cR: ['Arms Loose', 'Exhale with tall spine'] },
+      en: { short: 'Neck', unit: 'Neck', seated: { name: 'Seated Neck', tag: '56 BPM Breathing', desc: '2.5s inhale shrugs + 6s chin tuck', nS: 'Inhale Shrug', nL: 'Chin Tuck', cS: ['Inhale Shrug!', 'Slow breath-in lift then drop'], cL: ['Chin Tuck', 'Pinch blades & breathe deeply'], cR: ['Long Exhale', 'Let shoulders melt downward'] },
+            standing: { name: 'Chest Open', tag: '56 BPM Breathing', desc: '2.5s shrugs + 6s standing chest open', nS: 'Inhale Shrug', nL: 'Chest Open', cS: ['Inhale Shrug!', 'Lift slowly then release clean'], cL: ['Chest Open', 'Draw arms back & open chest'], cR: ['Long Exhale', 'Exhale with tall neutral spine'] },
             ranks: [[24,45,'Untie','Trap Untier'],[48,72,'Tall','Upright Dev'],[72,86,'Calm','Tension Buster'],[96,95,'Spine','Spine Guardian'],[112,99,'Swan','Swan Legend']] },
       sNote: ['IRQ_PULSE', 'CORE_COOL'],
       build(dur, v) {
-        const out = []; let t = 1.4, c = 0;
-        while (t < dur - 2.5) {
-          if (c % 2 === 0) { for (let i = 0; i < 3 && t < dur - 2.5; i++) { out.push({ start: t, dur: 0.75, type: 'short', label: v.nS, sLabel: 'IRQ_PULSE', counted: false }); t += 1.5; } t += 1.0; }
-          else { for (let i = 0; i < 2 && t < dur - 3.6; i++) { out.push({ start: t, dur: 3.0, type: 'long', label: v.nL, sLabel: 'CORE_COOL', counted: false }); t += 4.5; } t += 0.9; }
+        const out = []; let t = 1.8, c = 0;
+        while (t < dur - 4) {
+          if (c % 2 === 0) { for (let i = 0; i < 3 && t < dur - 4; i++) { out.push({ start: t, dur: 2.5, type: 'short', label: v.nS, sLabel: 'IRQ_PULSE', counted: false }); t += 6.0; } t += 1.0; }
+          else { for (let i = 0; i < 2 && t < dur - 6.5; i++) { out.push({ start: t, dur: 6.0, type: 'long', label: v.nL, sLabel: 'CORE_COOL', counted: false }); t += 10.5; } }
           c++;
         }
         return out;
       }
     }
   };
+  const getBpm = (m = modeId, p = postureId) => (MODES[m].bpmByPosture && MODES[m].bpmByPosture[p]) || MODES[m].bpm;
   const MODE_ORDER = ['kegel', 'calf', 'stretch', 'neck'];
   const STEALTH_RANKS = [[24,45,'L1','L1 WARMUP_OK'],[48,72,'L2','L2 PAGE_ALIGN'],[72,86,'L3','L3 HEAP_STABLE'],[96,95,'L4','L4 CORE_LOCKED'],[112,99,'L5','L5 COMPACT_MAX']];
 
@@ -922,39 +973,66 @@
     document.getElementById('svgStanding').style.display = !stealth && postureId === 'standing' ? 'block' : 'none';
     if (stealth) return;
 
+    const isR = activeNote && activeNote.sLabel === 'VM_DEFRAG_R';
     if (postureId === 'seated') {
       ['Kegel', 'Calf', 'Stretch', 'Neck'].forEach((k) => {
-        document.getElementById('sitHl' + k).style.display = modeId === k.toLowerCase() ? 'block' : 'none';
+        const show = modeId === k.toLowerCase();
+        document.getElementById('sitHl' + k).style.display = show ? 'block' : 'none';
+        document.getElementById('fSitHl' + k).style.display = show ? 'block' : 'none';
       });
       document.getElementById('sitHlKegel').setAttribute('r', isAct ? '11' : '15');
+      document.getElementById('fSitHlKegel').setAttribute('r', isAct ? '9' : '13');
       document.getElementById('sitHead').setAttribute('cy', modeId === 'neck' ? (isLong ? '21' : isAct ? '26' : '24') : '24');
-      document.getElementById('sitArms').setAttribute('points', modeId === 'neck' ? (isLong ? '98,50 82,58 64,57' : isAct ? '98,40 80,50 64,54' : '98,46 80,56 64,56') : '98,46 80,56 64,56');
-      let leg = '98,74 74,74 74,104 64,104';
-      if (modeId === 'calf' && isAct) leg = isLong ? '98,74 74,70 72,96 63,104' : '98,74 74,71 73,98 63,104';
-      if (modeId === 'stretch' && isLong) leg = '98,74 68,74 40,74 37,65';
-      else if (modeId === 'stretch' && isAct) leg = '98,74 74,74 70,101 61,95';
+      document.getElementById('sitArms').setAttribute('points', modeId === 'neck' ? (isLong ? '96,50 80,58 62,57' : isAct ? '96,40 78,50 62,54' : '96,46 78,56 62,56') : '96,46 78,56 62,56');
+      let leg = '96,74 72,74 72,104 62,104';
+      if (modeId === 'calf' && isAct) leg = isLong ? '96,74 72,70 70,96 61,104' : '96,74 72,71 71,98 61,104';
+      if (modeId === 'stretch' && isLong) leg = '96,74 66,74 38,74 35,65';
+      else if (modeId === 'stretch' && isAct) leg = '96,74 72,74 68,101 59,95';
       document.getElementById('sitLeg').setAttribute('points', leg);
       document.getElementById('sitArrow').setAttribute('opacity', isAct ? '1' : '0.25');
+
+      // Front Seated updates
+      const fHeadY = modeId === 'neck' ? (isLong ? 21 : isAct ? 26 : 24) : 24;
+      const fShY = modeId === 'neck' ? (isLong ? 43 : isAct ? 32 : 39) : 39;
+      document.getElementById('fSitHead').setAttribute('cy', String(fHeadY));
+      document.getElementById('fSitTorso').setAttribute('y1', String(fHeadY + 8));
+      document.getElementById('fSitSh').setAttribute('y1', String(fShY));
+      document.getElementById('fSitSh').setAttribute('y2', String(fShY));
+      document.getElementById('fSitArmL').setAttribute('points', `184,${fShY} ${isLong && modeId==='neck' ? 175 : 178},${fShY+15} 182,${fShY+27}`);
+      document.getElementById('fSitArmR').setAttribute('points', `216,${fShY} ${isLong && modeId==='neck' ? 225 : 222},${fShY+15} 218,${fShY+27}`);
+      let fLegL = '189,68 188,87 188,104 184,104', fLegR = '211,68 212,87 212,104 216,104';
+      if (modeId === 'calf' && isAct) {
+        const l = isLong ? 7 : 5;
+        fLegL = `189,68 188,${85-l/2} 188,${100-l} 185,104`;
+        fLegR = `211,68 212,${85-l/2} 212,${100-l} 215,104`;
+      } else if (modeId === 'stretch' && isLong) {
+        if (isR) fLegR = '211,68 214,76 217,84 221,80';
+        else fLegL = '189,68 186,76 183,84 179,80';
+      }
+      document.getElementById('fSitLegL').setAttribute('points', fLegL);
+      document.getElementById('fSitLegR').setAttribute('points', fLegR);
     } else {
       ['Kegel', 'Calf', 'Stretch', 'Neck'].forEach((k) => {
-        document.getElementById('stHl' + k).style.display = modeId === k.toLowerCase() ? 'block' : 'none';
+        const show = modeId === k.toLowerCase();
+        document.getElementById('stHl' + k).style.display = show ? 'block' : 'none';
+        document.getElementById('fStHl' + k).style.display = show ? 'block' : 'none';
       });
       document.getElementById('stHlKegel').setAttribute('r', isAct ? '10' : '14');
-      let headCy = 18, t1 = 26, t2 = 63;
-      let af = '104,37 86,51 66,51', ab = '104,37 110,50 108,60';
-      let lb = '104,63 108,84 108,104 101,104', lf = '104,63 98,84 98,104 89,104';
+      document.getElementById('fStHlKegel').setAttribute('r', isAct ? '9' : '13');
+      const lift = modeId === 'calf' && isAct ? (isLong ? 7 : 5) : 0;
+      let headCy = 18 - lift, t1 = 26 - lift, t2 = 63 - lift;
+      let af = '100,37 82,51 62,51', ab = '100,37 106,50 104,60';
+      let lb = '100,63 104,84 104,104 97,104', lf = '100,63 94,84 94,104 85,104';
       if (modeId === 'calf' && isAct) {
-        const lift = isLong ? 7 : 5;
-        headCy -= lift; t1 -= lift; t2 -= lift;
-        af = `104,${37-lift} 86,${49-Math.round(lift/2)} 66,51`;
-        lb = `104,${63-lift} 108,${82-lift} 105,${98-lift/2} 99,104`;
-        lf = `104,${63-lift} 98,${82-lift} 96,${98-lift/2} 90,104`;
+        af = `100,${37-lift} 82,${49-Math.round(lift/2)} 62,51`;
+        lb = `100,${63-lift} 104,${82-lift} 101,${98-lift/2} 95,104`;
+        lf = `100,${63-lift} 94,${82-lift} 92,${98-lift/2} 86,104`;
       } else if (modeId === 'stretch') {
-        if (isLong) { lf = '104,63 112,83 128,72 133,67'; ab = '104,37 118,54 127,69'; }
-        else if (isAct) { lf = '104,63 83,65 83,88 76,88'; }
+        if (isLong) { lf = '100,63 108,83 124,72 129,67'; ab = '100,37 114,54 123,69'; }
+        else if (isAct) { lf = '100,63 79,65 79,88 72,88'; }
       } else if (modeId === 'neck') {
-        if (isLong) { headCy = 16; af = '104,39 124,48 138,40'; ab = '104,39 122,52 134,47'; }
-        else if (isAct) { headCy = 20; af = '104,31 86,46 66,51'; }
+        if (isLong) { headCy = 16; af = '100,39 120,48 134,40'; ab = '100,39 118,52 130,47'; }
+        else if (isAct) { headCy = 20; af = '100,31 82,46 62,51'; }
       }
       document.getElementById('stHead').setAttribute('cy', String(headCy));
       document.getElementById('stTorso').setAttribute('y1', String(t1));
@@ -964,6 +1042,29 @@
       document.getElementById('stLegBack').setAttribute('points', lb);
       document.getElementById('stLegFront').setAttribute('points', lf);
       document.getElementById('stArrow').setAttribute('opacity', isAct ? '1' : '0.25');
+
+      // Front Standing updates
+      const fShY = modeId === 'neck' ? (isLong ? 37 : isAct ? 29 : 35) : (35 - lift);
+      const fHipY = 62 - lift;
+      const fHeadY = modeId === 'neck' ? (isLong ? 16 : isAct ? 20 : 18) : (18 - lift);
+      document.getElementById('fStHead').setAttribute('cy', String(fHeadY));
+      document.getElementById('fStTorso').setAttribute('y1', String(fHeadY + 7.5));
+      document.getElementById('fStTorso').setAttribute('y2', String(fHipY));
+      document.getElementById('fStSh').setAttribute('y1', String(fShY));
+      document.getElementById('fStSh').setAttribute('y2', String(fShY));
+      document.getElementById('fStHip').setAttribute('y1', String(fHipY));
+      document.getElementById('fStHip').setAttribute('y2', String(fHipY));
+      let fAL = `184,${fShY} 178,${52-lift} 179,${66-lift}`, fAR = `216,${fShY} 222,${52-lift} 221,${66-lift}`;
+      let fLL = `190,${fHipY} 189,${83-lift} 189,${104-lift/2} 185,104`, fLR = `210,${fHipY} 211,${83-lift} 211,${104-lift/2} 215,104`;
+      if (modeId === 'neck' && isLong) { fAL = '184,37 170,43 165,30'; fAR = '216,37 230,43 235,30'; }
+      else if (modeId === 'stretch' && isLong) {
+        if (isR) { fLR = '210,62 215,78 219,68'; fAR = '216,35 224,52 220,66'; }
+        else { fLL = '190,62 185,78 181,68'; fAL = '184,35 176,52 180,66'; }
+      } else if (modeId === 'stretch' && isAct) { fLL = '190,62 184,74 186,89'; }
+      document.getElementById('fStArmL').setAttribute('points', fAL);
+      document.getElementById('fStArmR').setAttribute('points', fAR);
+      document.getElementById('fStLegL').setAttribute('points', fLL);
+      document.getElementById('fStLegR').setAttribute('points', fLR);
     }
   }
 
@@ -990,10 +1091,11 @@
     document.getElementById('tfTitle').innerHTML = stealth
       ? `<span class="tf-title-accent">${m.stealthTitle} (${pStealth})</span>`
       : `<span>${m.icon}</span><span>${v.name}</span><span style="opacity:0.45">·</span><span class="tf-title-accent">${pLbl}</span>`;
-    document.getElementById('tfBpmChip').textContent = stealth ? `${m.bpm}Hz` : `${m.bpm} BPM`;
+    const curBpm = getBpm();
+    document.getElementById('tfBpmChip').textContent = stealth ? `${curBpm}Hz` : `${curBpm} BPM`;
     document.getElementById('trackPhaseTag').textContent = stealth
-      ? `${m.bpm}Hz · ${pStealth}`
-      : `${pLbl} · ${m.bpm} BPM ${isEn ? 'Active' : '节奏'}`;
+      ? `${curBpm}Hz · ${pStealth}`
+      : `${pLbl} · ${curBpm} BPM ${isEn ? 'Active' : '节奏'}`;
     document.getElementById('hitLabel').textContent = stealth ? 'EXEC_LINE' : (isEn ? 'HIT LINE' : '判定线');
 
     document.getElementById('hdrLauncherIcon').textContent = stealth ? m.stealthIcon : m.icon;
@@ -1084,7 +1186,7 @@
     document.querySelectorAll('.posture-btn').forEach((b) => b.classList.toggle('active', b.dataset.posture === postureId));
     document.querySelectorAll('.theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.theme === themeId));
 
-    document.getElementById('lblConfigTitle').textContent = stealth ? `Telemetry · ${m.bpm}Hz` : (isEn ? `Rhythm · ${m.bpm} BPM` : `节奏配置 · ${m.bpm} BPM`);
+    document.getElementById('lblConfigTitle').textContent = stealth ? `Telemetry · ${curBpm}Hz` : (isEn ? `Rhythm · ${curBpm} BPM` : `节奏配置 · ${curBpm} BPM`);
     document.getElementById('lblEpTag').textContent = stealth ? `profile:${modeId}` : v.tag;
     document.getElementById('btnStartInside').textContent = stealth
       ? `Attach ${m.stealthTitle} [${pStealth}]`
@@ -1095,7 +1197,7 @@
       const iv = getVariant(id);
       const sel = id === modeId ? 'selected' : '';
       return `<button type="button" class="mode-card ${sel}" data-mode="${id}">
-        <div class="mode-card-top"><span>${stealth ? item.stealthTitle.replace('[SysMon] ','') : `${item.icon} ${iv.name}`}</span><span class="stealth-badge">${item.bpm} BPM</span></div>
+        <div class="mode-card-top"><span>${stealth ? item.stealthTitle.replace('[SysMon] ','') : `${item.icon} ${iv.name}`}</span><span class="stealth-badge">${getBpm(id)} BPM</span></div>
         <div class="mode-desc">${stealth ? `profile: ${id}_${postureId}` : iv.desc}</div>
         <div class="mode-meta"><span>${iv.tag}</span><span>${byMode[id]} ${isEn ? 'reps' : '次'}</span></div>
       </button>`;
@@ -1127,7 +1229,7 @@
     paused = false;
     running = true;
     autoOpened = fromAgent;
-    notes = MODES[modeId].build(selectedDur, getVariant());
+    notes = MODES[modeId].build(selectedDur, getVariant(), postureId);
     lastTs = null;
     drawerOpen = true;
     view = 'active';
@@ -1200,7 +1302,10 @@
 
     if (activeNote) {
       const pair = activeNote.type === 'short' ? v.cS : v.cL;
-      document.getElementById('cueAction').textContent = stealth ? activeNote.sLabel : pair[0];
+      const baseTitle = stealth ? activeNote.sLabel : (activeNote.type === 'long' && modeId === 'stretch' ? activeNote.label : pair[0]);
+      const rem = Math.max(0, activeNote.start + activeNote.dur - elapsedSec);
+      const suffix = activeNote.dur >= 2.5 ? ` · ${stealth ? `${rem.toFixed(1)}s` : (locale === 'en' ? `${rem.toFixed(1)}s left` : `保持 ${rem.toFixed(1)}s`)}` : '';
+      document.getElementById('cueAction').textContent = baseTitle + suffix;
       document.getElementById('cueSub').textContent = stealth ? 'telemetry_stream: active' : pair[1];
     } else {
       document.getElementById('cueAction').textContent = stealth ? 'IDLE' : v.cR[0];
@@ -1212,12 +1317,12 @@
       const targetY = activeNote ? (activeNote.type === 'short' ? 12 : 18) : 50;
       telemetryPts.shift();
       telemetryPts.push(Math.max(8, Math.min(58, targetY + (Math.random() - 0.5) * 8)));
-      document.getElementById('telemetryLine').setAttribute('points', telemetryPts.map((y, i) => `${4 + i * 6},${y.toFixed(1)}`).join(' '));
+      document.getElementById('telemetryLine').setAttribute('points', telemetryPts.map((y, i) => `${4 + i * 7.8},${y.toFixed(1)}`).join(' '));
     }
 
     if (drawerOpen && view === 'active') {
       const { h: stageH, hitY } = posHit();
-      const pxPerSec = Math.max(62, Math.round(stageH * 0.30));
+      const pxPerSec = Math.max(26, Math.round(stageH * 0.30 * (MODES[modeId].scrollSpeed || 1)));
       const html = [];
       for (const n of notes) {
         const yBot = hitY - (n.start - elapsedSec) * pxPerSec;

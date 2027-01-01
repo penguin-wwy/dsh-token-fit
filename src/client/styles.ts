@@ -913,8 +913,8 @@ ${SKIN_SELECTOR} .dsh-tf-root[data-tf-theme="auto"] {
 }
 
 .dsh-tf-cue-visual {
-  width: 118px;
-  height: 70px;
+  width: 148px;
+  height: 72px;
   background: var(--tf-surface-inset);
   border: 1px solid var(--tf-border);
   border-radius: 8px;

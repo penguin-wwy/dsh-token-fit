@@ -15,6 +15,7 @@ export interface EngineTickResult {
   completed: boolean;
   activeNote: ChartNote | null;
   newlyHitNote: ChartNote | null;
+  noteRemainSec: number;
   elapsedSec: number;
   remainSec: number;
   progressPct: number;
@@ -121,6 +122,9 @@ export class TokenFitEngine {
     }
 
     const remainSec = Math.max(0, this.durationSec - this.elapsedSec);
+    const noteRemainSec = activeNote
+      ? Math.max(0, activeNote.start + activeNote.dur - this.elapsedSec)
+      : 0;
     const progressPct = Math.min(100, (this.elapsedSec / this.durationSec) * 100);
     const surpassPct = Math.min(99, Math.floor((this.elapsedSec / this.durationSec) * 99));
     const rank = getCurrentRank(this.modeId, this.elapsedSec, stealth, this.locale);
@@ -129,6 +133,7 @@ export class TokenFitEngine {
       completed,
       activeNote,
       newlyHitNote,
+      noteRemainSec,
       elapsedSec: this.elapsedSec,
       remainSec,
       progressPct,

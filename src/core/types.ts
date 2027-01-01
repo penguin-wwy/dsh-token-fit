@@ -65,6 +65,9 @@ export interface ExerciseModeDef {
   icon: string;
   cmd: string;
   bpm: number;
+  bpmByPosture?: Partial<Record<PostureId, number>>;
+  /** Visual track scroll speed multiplier (1.0 = standard, <0.6 = calm stretching/breathing). */
+  scrollSpeed: number;
   unitLabel: string;
   stealthTitle: string;
   stealthIcon: string;
@@ -183,6 +186,7 @@ export interface LocaleService {
   current?: string;
   locale?: string;
   getLocale?: () => string;
+  getSnapshot?: () => { active?: string; locale?: string } | undefined;
   subscribe?: (listener: (locale?: string) => void) => Disposer | void;
   onChange?: (listener: (locale?: string) => void) => Disposer | void;
 }

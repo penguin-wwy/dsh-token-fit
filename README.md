@@ -20,12 +20,12 @@
 - **Seated / Standing Posture Hot-Switch (`P`)**: Tailored for both regular desks and standing desks. Switching posture mid-session keeps your timer and beat running smoothly while updating cues, notes, and stickman animations live.
 - **4 Desk Micro-Workout Modes**:
 
-  | Mode | Seated Movements | Standing Movements | BPM | Stealth Skin (`S`) |
+  | Mode | Seated Movements | Standing Movements | Tempo / BPM | Stealth Skin (`S`) |
   | :--- | :--- | :--- | :---: | :--- |
-  | **🎵 Kegel (`kegel`)** | Quick pulses + 2.5s pelvic lifts | Subtle core brace + pelvic lift | 120 | `[SysMon] Heap & GC` |
-  | **🦶 Calf Raise (`calf`)** | Under-desk heel lifts + peak holds | Standing desk tiptoe raises + pauses | 110 | `[SysMon] I/O Pump` |
-  | **🦵 Leg Stretch (`stretch`)** | Ankle pumps + alternating leg extends | Knee raises + alternating quad curls | 90 | `[SysMon] Page Align` |
-  | **🧘 Neck Relief (`neck`)** | Shoulder shrugs + chin tuck squeeze | Standing shrugs + chest opener | 96 | `[SysMon] CPU Yield` |
+  | **🎵 Kegel (`kegel`)** | Phased: 3s warmup → 0.4s bursts → 5s lifts | Subtle core brace + phased pelvic lifts | 120 | `[SysMon] Heap & GC` |
+  | **🦶 Calf Raise (`calf`)** | 10-rep steady pump sets + 4s peak hold | 8-rep controlled raises + 5s top pause | 92 / 76 | `[SysMon] I/O Pump` |
+  | **🦵 Leg Stretch (`stretch`)** | Ankle warmup + 8–10s alternating leg holds | Hip warmup + 8–10s alternating quad curls | 60 | `[SysMon] Page Align` |
+  | **🧘 Neck Relief (`neck`)** | 2.5s inhale shrugs + 6s chin-tuck holds | 2.5s shrugs + 6s standing chest opener | 56 | `[SysMon] CPU Yield` |
 
 - **Adaptive Host Skins & Multi-Theme Support**: Defaults to **Auto Skin** — seamlessly inheriting DeepSeek Harness Light/Dark themes and `skin-center` custom wallpaper frosted-glass aesthetics (`backdrop-filter`), plus 3 built-in themes (**Aurora**, **Daylight**, **Midnight**).
 - **Live Bilingual (`en` / `zh`) Switching**: Integrates with `@deepseek-ai/dsh-client-locale` and ships `locale/{en,zh}.json` metadata so the panel, falling notes, rank titles, and plugin manager entries automatically follow DeepSeek Harness's active language.

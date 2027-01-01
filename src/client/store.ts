@@ -41,6 +41,7 @@ export interface ClientSnapshot {
   sessionReps: number;
   rank: string;
   activeNote: ChartNote | null;
+  noteRemainSec: number;
   notes: ChartNote[];
   summary: SessionSummary | null;
   telemetryPoints: number[];
@@ -90,6 +91,7 @@ export class TokenFitClientStore {
       sessionReps: 0,
       rank: prefs.stealth ? 'L0 INIT' : t(initialLocale, 'rankWarmup'),
       activeNote: null,
+      noteRemainSec: 0,
       notes: [],
       summary: null,
       telemetryPoints: Array(18).fill(52),
@@ -207,6 +209,7 @@ export class TokenFitClientStore {
       sessionReps: 0,
       rank: stealth ? 'L0 INIT' : t(locale, 'rankWarmup'),
       activeNote: null,
+      noteRemainSec: 0,
       notes: [...this.engine.notes],
       summary: null,
     });
@@ -237,6 +240,7 @@ export class TokenFitClientStore {
       paused: false,
       autoOpenedByAgent: false,
       activeNote: null,
+      noteRemainSec: 0,
       stats: nextStats,
       summary: showSummary && summary && summary.elapsedSec >= 2 ? summary : null,
       view: showSummary && summary && summary.elapsedSec >= 2 ? 'summary' : 'ready',
@@ -307,7 +311,7 @@ export class TokenFitClientStore {
       if (res.newlyHitNote) {
         nextStats = recordRep(nextStats, prefs.modeId, prefs.postureId);
         saveBrowserStats(nextStats);
-        playBeatCue(res.newlyHitNote.type, prefs.soundOn);
+        playBeatCue(res.newlyHitNote.type, prefs.soundOn, prefs.modeId);
       }
 
       let nextTelemetry = this.snapshot.telemetryPoints;
@@ -333,6 +337,7 @@ export class TokenFitClientStore {
         sessionReps: res.sessionReps,
         rank: res.rank,
         activeNote: res.activeNote,
+        noteRemainSec: res.noteRemainSec,
         stats: nextStats,
         telemetryPoints: nextTelemetry,
       });
